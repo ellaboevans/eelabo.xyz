@@ -50,6 +50,7 @@ export const projects: Project[] = [
     longDescription:
       "Big Studio is a photo studio in your browser. Place a product in a 3D room with Noir and Daylight moods, using a preset (bottle, watch, jewellery) or your own picture, then move the softboxes, walk the room in first person and take the shot through a camera view with depth of field. An optional path-traced Render uses WebGPU where available, and Relief uses a depth model (ONNX Runtime Web, WebGPU with a WASM fallback) to give flat pictures depth. Turntable videos are recorded frame by frame from the viewfinder and cut in a built-in video editor. A gallery wall called Sankofa shows historical photographs. There is no account and nothing is uploaded.",
     link: "https://usestudio.elabo.me",
+    github: "https://github.com/ellaboevans/three-labs",
     metric: "Latest Project",
     image: "/images/projects/big-studio.webp",
     stack: [
