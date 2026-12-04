@@ -44,6 +44,37 @@ export const impactMetrics = [
 
 export const projects: Project[] = [
   {
+    title: "Big Studio: Photo Studio in the Browser",
+    description:
+      "Light a product in a 3D room, take the shot, record a turntable video and edit it. No account, nothing is uploaded, and everything stays on your device. Desktop only.",
+    longDescription:
+      "Big Studio is a photo studio in your browser. Place a product in a 3D room with Noir and Daylight moods, using a preset (bottle, watch, jewellery) or your own picture, then move the softboxes, walk the room in first person and take the shot through a camera view with depth of field. An optional path-traced Render uses WebGPU where available, and Relief uses a depth model (ONNX Runtime Web, WebGPU with a WASM fallback) to give flat pictures depth. Turntable videos are recorded frame by frame from the viewfinder and cut in a built-in video editor. A gallery wall called Sankofa shows historical photographs. There is no account and nothing is uploaded.",
+    link: "https://usestudio.elabo.me",
+    metric: "Latest Project",
+    image: "/images/projects/big-studio.webp",
+    stack: [
+      { label: "Next.js", icon: "logos:nextjs" },
+      { label: "React", icon: "logos:react" },
+      { label: "TypeScript", icon: "logos:typescript-icon" },
+      { label: "three.js", icon: "logos:threejs" },
+      { label: "Tailwind CSS", icon: "logos:tailwindcss-icon" },
+      { label: "ONNX Runtime Web", icon: "simple-icons:onnx" },
+      { label: "Blender", icon: "logos:blender" },
+      { label: "Vercel", icon: "logos:vercel-icon" },
+    ],
+    colors: "bg-amber-900/10 text-amber-400 border border-amber-500/20",
+    tag: ["production", "frontend", "creative"],
+    highlights: [
+      "3D room with Noir and Daylight moods, bottle, watch and jewellery presets, or your own picture",
+      "Movable softboxes, first-person walk and a camera view with depth of field",
+      "Optional path-traced Render (WebGPU where available) and depth-model Relief for flat pictures",
+      "Turntable video recorded frame by frame, with a built-in video editor",
+      "No account and no uploads: everything stays on the device",
+    ],
+    role: "Creator & Lead Engineer",
+    year: "2026",
+  },
+  {
     title: "InkBoard: Living Poetry Canvas",
     description:
       "A spatial, living public board of poems grouped by author. Wander the canvas, read new work, and follow your favorite poets.",
