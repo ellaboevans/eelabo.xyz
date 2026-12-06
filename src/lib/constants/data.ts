@@ -44,6 +44,35 @@ export const impactMetrics = [
 
 export const projects: Project[] = [
   {
+    title: "Focal: Blur Everything but Your Window",
+    description:
+      "A free, open-source Mac app that keeps the window you're using sharp and softens everything behind it. Switch windows and the focus follows. No permissions, no tracking.",
+    longDescription:
+      "Focal is a native macOS app written in Rust that blurs everything except the window you're working in, and follows you as you switch. The blur is a native macOS vibrancy window (NSVisualEffectView) ordered just below the front window and shaped with Core Animation masks, so it never takes focus and needs no Accessibility or Screen Recording permission. It can be graduated, tinted, turned monochrome or textured with grain, frost or mist, with separate looks for light and dark mode. Gestures get you out of the way when you need to: shake the pointer to toggle, push into a corner to peek, click the desktop to see it, or start a file drag and the blur fades so you can see where to drop. A focal command and focal:// links let Raycast, Shortcuts or any script drive it. It collects nothing and keeps its settings in a text file.",
+    link: "https://tryfocal.elabo.me",
+    github: "https://github.com/ellaboevans/focal",
+    metric: "v1.0 · Open Source",
+    image: "/images/projects/focal.webp",
+    stack: [
+      { label: "Rust", icon: "logos:rust" },
+      { label: "AppKit", icon: "simple-icons:apple" },
+      { label: "Core Animation", icon: "mdi:layers-triple" },
+      { label: "HTML & CSS", icon: "logos:html-5" },
+      { label: "Vercel", icon: "logos:vercel-icon" },
+    ],
+    colors: "bg-violet-900/10 text-violet-400 border border-violet-500/20",
+    tag: ["production", "tool", "open-source", "productivity"],
+    highlights: [
+      "Keeps the front window sharp and blurs the rest, following you as you switch windows",
+      "Graduated blur, tint, monochrome and grain, frost or mist textures, with light and dark looks",
+      "Shake to toggle, Corner Peek, click the desktop to see it, and steps aside for file drags",
+      "Scriptable with a focal command and focal:// links for Raycast, Shortcuts and scripts",
+      "No permissions and no analytics: it never takes focus and sends nothing anywhere",
+    ],
+    role: "Creator & Lead Engineer",
+    year: "2026",
+  },
+  {
     title: "Big Studio: Photo Studio in the Browser",
     description:
       "Light a product in a 3D room, take the shot, record a turntable video and edit it. No account, nothing is uploaded, and everything stays on your device. Desktop only.",
