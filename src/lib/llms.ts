@@ -15,12 +15,23 @@ const CONTENT_DIR = path.join(process.cwd(), "src", "contents");
 const CALENDLY_URL = "https://calendly.com/ellaboevans/30min";
 const RESEARCH_REPO = "https://github.com/ellaboevans/ghanaian-langid-eval";
 
-/** The question the footer's "Ask an AI" links send, pointing the assistant at /llms.txt. */
+/**
+ * The question the footer's "Ask an AI" links send. It carries the key facts
+ * itself and points at /llms.txt for the rest, because an assistant may not
+ * open links: ChatGPT browses only with search on, and others answer from a
+ * search index that may not have the file yet. Keep it in step with INTRO.
+ */
 export function askAiPrompt(): string {
-  return (
-    `Read ${getAbsoluteUrl("/llms.txt")} and give me a short overview of Evans Elabo's work: ` +
-    "the software, the research on Ghanaian languages, the writing, and how to get in touch."
-  );
+  return [
+    "Give me a short overview of Evans Elabo's work. Here's what elabo.me says:",
+    "- Software engineer in Ghana, at AmaliTech since October 2024. Builds front ends with Angular and Next.js, and back ends with Node.js, Prisma, Supabase and Go; also writes Rust and Python.",
+    "- Projects include Focal (a free Mac and Windows app that blurs every window except the one in use), Big Studio (a 3D photo studio in the browser), InkBoard (a public board of poems), Ark (backs up a whole VS Code setup) and JED (event ticketing with offline USSD voting).",
+    "- Researches language identification and NLP evaluation for Ghanaian and West African languages, with a background in Linguistics.",
+    "- Writes about building JED, moving from Linguistics into software engineering, Angular and NestJS.",
+    "- Contact: book a call or use the contact form on elabo.me, or GitHub (ellaboevans) and LinkedIn (evanselabo).",
+    `Full details, with every project and post: ${getAbsoluteUrl("/llms.txt")} (open it if you can browse).`,
+    "Cover the software, the research, the writing and how to get in touch.",
+  ].join("\n");
 }
 
 const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -219,5 +230,4 @@ export async function buildLlmsFull(): Promise<string> {
 export const TEXT_HEADERS = {
   "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
   "Access-Control-Allow-Origin": "*",
-  "X-Robots-Tag": "noindex",
 };
