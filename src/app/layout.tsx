@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Sora, Open_Sans } from "next/font/google";
+import { Geist, Geist_Mono, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "../components/navbar";
+import SiteHeader from "@/components/site-header";
+import SiteFooter from "@/components/site-footer";
+import CommandPalette from "@/components/command-palette";
 import ThemeProviderWithMeta from "../lib/provider";
-import Link from "next/link";
-import Circle from "@/components/circle";
 import { getAbsoluteUrl, getSiteUrl, SITE_CONFIG } from "@/lib/seo/site";
 import JsonLd from "@/components/json-ld";
 import { siteSchema } from "@/schema/site-schema";
@@ -14,21 +14,22 @@ import LyketProvider from "@/components/lyket-provider";
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-  weight: ["400", "700"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
-const geist = Sora({
+const geist = Geist({
   subsets: ["latin"],
   variable: "--font-paragraph",
-  weight: ["400", "500", "600", "700", "300"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-const openSans = Open_Sans({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["400", "500", "600", "700", "800"],
+// For the IPA line under the name: Geist has no IPA letters.
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-ipa",
+  weight: ["400"],
   display: "swap",
 });
 
@@ -99,7 +100,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   minimumScale: 1,
   maximumScale: 5,
-  themeColor: "#000000",
+  themeColor: "#FCFCFC",
   userScalable: true,
 };
 
@@ -108,81 +109,34 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const currentYear = new Date().getFullYear();
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistMono.variable} ${geist.variable} ${openSans.variable} bg-(--background) text-(--foreground) dark:bg-(--background-dark) dark:text-(--foreground-dark) antialiased`}
+        className={`${geistMono.variable} ${geist.variable} ${plexMono.variable} antialiased`}
+        style={{ ["--font-heading" as string]: "var(--font-paragraph)" }}
       >
         <JsonLd id="global-site-schema" data={siteSchema} />
-        <div className="min-h-screen w-full relative">
-          <div
-            className="pointer-events-none fixed inset-0 z-0 opacity-100"
-            style={{
-              background: "radial-gradient(125% 125% at 50% 100%, #000000 40%, #010540 100%)",
-            }}
-          />
-          <div className="relative md:pt-20 z-10">
-            <Analytics />
-            <ThemeProviderWithMeta>
-              <LyketProvider>
-                <div className="max-w-3xl  mx-auto">
-                  <a
-                    href="#content"
-                    className="sr-only focus:not-sr-only focus:absolute focus:p-2 focus:bg-amber-500 focus:text-white focus:z-50 focus-visible:focus:ring-2 focus-visible:focus:ring-white"
-                  >
-                    Skip to content
-                  </a>
-                  <main id="content" tabIndex={-1} className="focus:outline-none min-h-screen">
-                    <Navbar />
-                    <div className="p-4">{children}</div>
-                  </main>
-                  <footer
-                    className="text-xs px-4 space-y-4 my-10 text-stone-500"
-                    role="contentinfo"
-                  >
-                    <div className="w-full relative my-2">
-                      <hr
-                        className="w-full border-stone-200 dark:border-stone-700"
-                        aria-hidden="true"
-                      />
-                      <div
-                        className="absolute top-0 left-0 right-0 h-px overflow-hidden"
-                        aria-hidden="true"
-                      >
-                        <div className="h-full w-1/3 bg-linear-to-r from-transparent via-stone-500 dark:via-stone-400 to-transparent animate-shootingStar"></div>
-                      </div>
-                    </div>
-                    <div className="flex items-center mt-6 gap-2 justify-between">
-                      <span className="space-y-4 flex flex-col gap-2">
-                        <Link
-                          className="font-extrabold text-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded px-1"
-                          href="/"
-                          aria-label="Home"
-                        >
-                          エバンズ
-                        </Link>
-                        <div className="flex items-center gap-2">
-                          <p>&copy; {currentYear} Evans Elabo | All rights reserved</p>
-                          <span>•</span>
-                          <a
-                            href="/feed.xml"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-amber-500 transition-colors"
-                          >
-                            RSS
-                          </a>
-                        </div>
-                      </span>
-                      <Circle />
-                    </div>
-                  </footer>
-                </div>
-              </LyketProvider>
-            </ThemeProviderWithMeta>
-          </div>
-        </div>
+        <Analytics />
+        <ThemeProviderWithMeta>
+          <LyketProvider>
+            <a
+              href="#content"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-(--foreground) focus:text-(--background) focus:px-3 focus:py-2"
+            >
+              Skip to content
+            </a>
+            <CommandPalette hideTrigger />
+            <div className="min-h-screen px-6 pt-24 pb-30">
+              <div className="max-w-[600px] mx-auto flex flex-col gap-16">
+                <SiteHeader />
+                <main id="content" tabIndex={-1} className="focus:outline-none">
+                  {children}
+                </main>
+                <SiteFooter />
+              </div>
+            </div>
+          </LyketProvider>
+        </ThemeProviderWithMeta>
       </body>
     </html>
   );

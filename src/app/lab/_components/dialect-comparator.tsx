@@ -49,7 +49,7 @@ export default function DialectComparator() {
               onClick={() => setActiveCategory(cat.value)}
               className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
                 activeCategory === cat.value
-                  ? "bg-amber-500 text-stone-950 font-semibold"
+                  ? "bg-amber-500 text-white font-semibold"
                   : "bg-stone-100 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100"
               }`}
             >

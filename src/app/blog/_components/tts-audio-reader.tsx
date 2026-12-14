@@ -338,11 +338,11 @@ export default function TTSAudioReader({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-        className="sticky top-16 sm:top-14 z-40 mb-4 -mx-4 sm:mx-0"
+        className="sticky top-2 z-40 mb-4"
         role="region"
         aria-label="Text-to-speech audio player"
       >
-        <div className="bg-neutral-900/50 backdrop-blur-xs text-white shadow-lg border-b sm:border border-stone-800">
+        <div className="bg-neutral-900 text-white rounded-lg overflow-hidden">
           {/* Progress Bar */}
           <div
             className="h-1 bg-neutral-800 overflow-hidden"
@@ -353,7 +353,7 @@ export default function TTSAudioReader({
             id={progressId}
           >
             <motion.div
-              className="h-full bg-gradient-to-r from-amber-900 to-amber-400"
+              className="h-full bg-gradient-to-r from-stone-500 to-white"
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.1 }}
@@ -367,7 +367,7 @@ export default function TTSAudioReader({
               <button
                 onClick={status === "playing" ? handlePause : handlePlay}
                 disabled={status === "unsupported"}
-                className="p-2 rounded-full bg-amber-600 active:scale-95 hover:bg-amber-500 disabled:bg-stone-700 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-10 min-h-10 flex items-center justify-center"
+                className="p-2 rounded-full bg-amber-600 active:scale-95 hover:bg-amber-500 disabled:bg-stone-700 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-10 min-h-10 flex items-center justify-center"
                 aria-label={status === "playing" ? "Pause audio" : "Play audio"}
               >
                 {status === "playing" ? (
@@ -396,7 +396,7 @@ export default function TTSAudioReader({
               <button
                 onClick={handleStop}
                 disabled={status === "ready" || status === "unsupported"}
-                className="p-2 rounded-full bg-stone-700 active:scale-95 hover:bg-stone-600 disabled:bg-stone-800 disabled:text-stone-500 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-10 min-h-10 flex items-center justify-center"
+                className="p-2 rounded-full bg-stone-700 active:scale-95 hover:bg-stone-600 disabled:bg-stone-800 disabled:text-stone-500 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-10 min-h-10 flex items-center justify-center"
                 aria-label="Stop audio"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -410,7 +410,7 @@ export default function TTSAudioReader({
               {[0, 1, 2, 3, 4].map((i) => (
                 <motion.div
                   key={i}
-                  className="w-1 bg-amber-500 rounded-full"
+                  className="w-1 bg-stone-300 rounded-full"
                   animate={status === "playing" ? { height: [8, 20, 12, 24, 8] } : { height: 8 }}
                   transition={
                     status === "playing"
@@ -448,7 +448,7 @@ export default function TTSAudioReader({
 
             {/* Speed Selector */}
             <div className="flex items-center gap-2">
-              <label htmlFor="speed-select" className="text-xs text-stone-400 hidden sm:block">
+              <label htmlFor="speed-select" className="text-xs text-stone-300 hidden sm:block">
                 Speed
               </label>
               <select
@@ -457,7 +457,7 @@ export default function TTSAudioReader({
                 onChange={(e) =>
                   handleSpeedChange(Number.parseFloat(e.target.value) as PlaybackSpeed)
                 }
-                className="bg-stone-800 text-stone-200 rounded-md px-2 py-1 text-sm border border-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-h-9"
+                className="bg-stone-800 text-stone-200 rounded-md px-2 py-1 text-sm border border-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-h-9"
                 aria-label="Playback speed"
               >
                 {PLAYBACK_SPEEDS.map((s) => (
@@ -474,7 +474,7 @@ export default function TTSAudioReader({
                 handleStop();
                 setIsDismissed(true);
               }}
-              className="p-2 rounded-full bg-stone-800 hover:bg-stone-700 transition-all active:scale-95 duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-9 min-h-9 flex items-center justify-center"
+              className="p-2 rounded-full bg-stone-800 hover:bg-stone-700 transition-all active:scale-95 duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-9 min-h-9 flex items-center justify-center"
               aria-label="Close audio player"
             >
               <svg

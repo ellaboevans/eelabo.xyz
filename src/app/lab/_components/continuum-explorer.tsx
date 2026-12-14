@@ -156,6 +156,8 @@ export default function ContinuumExplorer() {
         <div className="relative py-2">
           <input
             type="range"
+            aria-label="Position on the dialect continuum"
+            aria-valuetext={currentVariety.label}
             min={0}
             max={continuumVarieties.length - 1}
             step={1}
@@ -174,7 +176,7 @@ export default function ContinuumExplorer() {
                   type="button"
                   onClick={() => setActiveDialectIndex(idx)}
                   className={`text-center transition-all cursor-pointer group ${
-                    isActive ? "scale-105" : "opacity-60 hover:opacity-100"
+                    isActive ? "scale-105" : "opacity-90 hover:opacity-100"
                   }`}
                 >
                   <div
@@ -282,7 +284,7 @@ export default function ContinuumExplorer() {
           <button
             type="button"
             onClick={() => playToneContour(activeTonalPair.pitchCurve)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 hover:bg-amber-400 transition-colors cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-400 transition-colors cursor-pointer self-start sm:self-auto"
           >
             <Icon
               icon={isPlayingAudio ? "ph:speaker-high-bold" : "ph:play-bold"}

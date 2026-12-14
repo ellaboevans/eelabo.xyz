@@ -71,6 +71,7 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search essays by title, topic, or keyword..."
+            aria-label="Search posts"
             className="w-full pl-9 pr-9 py-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
           />
           {searchQuery && (
@@ -128,7 +129,7 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
               onClick={() => setSelectedTag(tag)}
               className={`shrink-0 text-xs px-2.5 py-1 rounded-lg font-medium transition-all duration-200 cursor-pointer ${
                 isSelected
-                  ? "bg-amber-500 text-stone-900 font-semibold shadow-xs"
+                  ? "bg-amber-500 text-white font-semibold shadow-xs"
                   : "bg-stone-100 dark:bg-stone-800/70 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-800"
               }`}
             >

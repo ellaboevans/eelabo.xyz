@@ -69,7 +69,7 @@ export default function JsPlayground() {
       <div className="flex space-x-2 w-fit ml-auto mb-4 ">
         <button
           onClick={executeCode}
-          className="text-xs flex gap-2 items-center bg-green-300 text-green-900 dark:text-green-200 dark:bg-green-900 px-2 py-1 rounded-md hover:opacity-90 transition-opacity"
+          className="text-xs flex gap-2 items-center bg-stone-900 text-white px-2 py-1 rounded-md hover:bg-stone-700 transition-colors"
         >
           Run code
           <Icon className=" size-3" icon={"carbon:play"} />
@@ -88,28 +88,28 @@ export default function JsPlayground() {
           height="240px"
           extensions={[javascript({ jsx: false })]}
           onChange={onChange}
-          theme={"dark"}
+          theme={"light"}
           basicSetup={{
             lineNumbers: true,
             foldGutter: true,
             highlightActiveLine: true,
             autocompletion: true,
-            syntaxHighlighting: true,
+            syntaxHighlighting: false, // plain monochrome code: the default colours fail contrast on white
           }}
           className="text-sm font-mono"
         />
       </div>
 
-      <div className="p-4 border border-stone-200 rounded-lg dark:border-stone-800 bg-stone-50 dark:bg-black text-green-400 font-mono text-sm h-48 overflow-y-auto">
+      <div className="p-4 border border-stone-200 rounded-lg dark:border-stone-800 bg-stone-50 dark:bg-black text-stone-900 font-mono text-sm h-48 overflow-y-auto">
         <div className="whitespace-pre-wrap">
           <div className="flex items-center mb-1 ">
-            <span className="text-green-400">dbn</span>
+            <span className="text-stone-900 font-semibold">dbn</span>
             <span className="dark:text-stone-200 text-stone-600 ">@</span>
-            <span className="text-purple-400">PORT-FOLIO</span>
+            <span className="text-stone-700">PORT-FOLIO</span>
             <span className="dark:text-stone-200 text-stone-600 ">:</span>
-            <span className="text-blue-400">~/playground/js</span>
+            <span className="text-stone-700">~/playground/js</span>
             <span className="dark:text-stone-200 text-stone-600 "> </span>
-            <span className="text-yellow-400">(main)</span>
+            <span className="text-stone-700">(main)</span>
             <span className="dark:text-stone-200 text-stone-600 "> $ </span>
           </div>
           {output.length > 0

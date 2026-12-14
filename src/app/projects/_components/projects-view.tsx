@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Project } from "@/lib/constants/data";
 import ProjectDialog from "@/components/project-dialog";
 
@@ -13,6 +13,7 @@ type TabType = "all" | "research" | "production" | "open-source" | "tool";
 export default function ProjectsView({ projects }: Readonly<{ projects: Project[] }>) {
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const tabs: { label: string; value: TabType }[] = [
     { label: "All", value: "all" },
@@ -43,9 +44,10 @@ export default function ProjectsView({ projects }: Readonly<{ projects: Project[
               key={tab.value}
               type="button"
               onClick={() => setActiveTab(tab.value)}
+              aria-pressed={isActive}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 isActive
-                  ? "bg-amber-500 text-stone-900 font-semibold shadow-xs"
+                  ? "bg-amber-500 text-white font-semibold shadow-xs"
                   : "bg-stone-100 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100"
               }`}
             >
@@ -53,8 +55,8 @@ export default function ProjectsView({ projects }: Readonly<{ projects: Project[
               <span
                 className={`text-xs px-1.5 py-0.2 rounded-full ${
                   isActive
-                    ? "bg-stone-900/20 text-stone-900 font-bold"
-                    : "bg-stone-200 dark:bg-stone-700 text-stone-500 dark:text-stone-400"
+                    ? "bg-white/20 text-white font-bold"
+                    : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-400"
                 }`}
               >
                 {count}
@@ -65,17 +67,33 @@ export default function ProjectsView({ projects }: Readonly<{ projects: Project[
       </div>
 
       {/* Projects Grid */}
-      <motion.div layout className="grid gap-6">
-        <AnimatePresence mode="popLayout">
+      {/* The old list fades out, then the new cards fade up one after another.
+          No layout animation: it scaled whole cards (text included) between sizes. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeTab}
+          className="grid gap-6"
+          initial="hidden"
+          animate="show"
+          exit="exit"
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: reduceMotion ? 0 : 0.05 } },
+            exit: { opacity: 0, transition: { duration: reduceMotion ? 0 : 0.12, ease: "easeOut" } },
+          }}
+        >
           {filteredProjects.map((project) => (
             <motion.article
-              layout
               key={project.title}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
-              className="group rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/50 dark:bg-stone-900/40 backdrop-blur-xs overflow-hidden hover:border-amber-500/40 dark:hover:border-amber-500/40 transition-all duration-300 shadow-xs hover:shadow-md"
+              variants={{
+                hidden: { opacity: 0, y: reduceMotion ? 0 : 8 },
+                show: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: reduceMotion ? 0 : 0.24, ease: [0.2, 0, 0, 1] },
+                },
+              }}
+              className="group rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 overflow-hidden hover:border-amber-500/40 dark:hover:border-amber-500/40 transition-[border-color,box-shadow] duration-300 shadow-xs hover:shadow-md"
             >
               <div className="grid md:grid-cols-12 gap-5 p-5 sm:p-6">
                 {/* Media Preview / Screenshot (Consistent 16:9 Aspect Ratio) */}
@@ -89,10 +107,10 @@ export default function ProjectsView({ projects }: Readonly<{ projects: Project[
                       alt={project.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 320px"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500 motion-reduce:transition-none"
                     />
                     {project.metric && (
-                      <div className="absolute top-2.5 left-2.5 bg-stone-950/80 backdrop-blur-md text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                      <div className="absolute top-2.5 left-2.5 bg-stone-950/85 backdrop-blur-md text-white border border-white/20 px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 shadow-sm">
                         <Icon icon="ph:sparkle-fill" className="w-3.5 h-3.5 text-amber-400" />
                         {project.metric}
                       </div>
@@ -209,8 +227,8 @@ export default function ProjectsView({ projects }: Readonly<{ projects: Project[
               </div>
             </motion.article>
           ))}
-        </AnimatePresence>
-      </motion.div>
+        </motion.div>
+      </AnimatePresence>
 
       {/* shadcn UI Dialog for Full Project Information */}
       <ProjectDialog

@@ -72,7 +72,7 @@ export default function TokenizerInspector() {
         <label className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
           Evaluation Sentences & Language Varieties:
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {tokenTaxSamples.map((sample) => {
             const isSelected = sample.id === selectedSampleId;
             return (
@@ -86,8 +86,8 @@ export default function TokenizerInspector() {
                     : "bg-stone-50/70 dark:bg-stone-950/40 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-300"
                 }`}
               >
-                <div className="text-xs font-bold truncate">{sample.title}</div>
-                <div className="text-[11px] text-stone-400 mt-0.5 truncate">{sample.language}</div>
+                <div className="text-[13px] font-semibold truncate">{sample.title}</div>
+                <div className="text-xs text-stone-600 mt-0.5 truncate">{sample.language}</div>
               </button>
             );
           })}

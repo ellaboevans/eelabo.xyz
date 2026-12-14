@@ -206,6 +206,7 @@ export default function Regfatto() {
                 value={displayedRegexPattern}
                 onChange={(e) => setDisplayedRegexPattern(e.target.value)}
                 placeholder="Enter regex pattern without the slashes"
+                aria-label="Regular expression"
                 className={` w-full p-2 font-mono border ${
                   isValidRegex ? "border-stone-300 dark:border-stone-700" : "border-red-500"
                 } rounded text-stone-900 dark:focus:border-stone-600 focus:border-stone-400 dark:text-stone-100 focus:outline-none dark:bg-stone-400/5`}
@@ -225,6 +226,7 @@ export default function Regfatto() {
                 value={displayedRegexFlags}
                 onChange={handleFlagsChange}
                 placeholder="e.g. gi"
+                aria-label="Flags"
                 className=" w-full p-2 font-mono border text-stone-900 dark:text-stone-300 dark:focus:border-stone-600 focus:bord border-stone-300 focus:border-stone-400 dark:border-stone-700 rounded focus:outline-none dark:bg-stone-400/5 "
               />
             </div>
@@ -236,6 +238,7 @@ export default function Regfatto() {
             rows={6}
             value={displayedInputText}
             placeholder="Insert your test string here"
+            aria-label="Test string"
             onChange={(e) => setDisplayedInputText(e.target.value)}
             className="w-full p-2.5 font-mono text-stone-900 dark:text-stone-300 dark:focus:border-stone-600 focus:bord text-base resize-none leading-relaxed border focus:border-stone-400 border-stone-300 dark:border-stone-700 rounded focus:outline-none dark:bg-stone-400/5 "
           />
@@ -250,7 +253,7 @@ export default function Regfatto() {
                       <li key={i} className="">
                         <button
                           onClick={() => setCursorPosition(match.start)}
-                          className="underline opacity-60 hover:opacity-100 transition-opacity duration-300"
+                          className="underline decoration-stone-400 hover:decoration-current transition-colors duration-300"
                         >
                           {match.text}
                         </button>

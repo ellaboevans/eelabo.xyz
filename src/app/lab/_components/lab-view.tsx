@@ -57,19 +57,19 @@ export default function LabView() {
         </p>
 
         {/* Core Pillars */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6 pt-6 border-t border-stone-200/60 dark:border-stone-800/60">
+        <div className="grid sm:grid-cols-2 gap-3 mt-6 pt-6 border-t border-stone-200/60 dark:border-stone-800/60">
           {labManifesto.focusAreas.map((area) => (
             <div
               key={area.title}
-              className="p-3.5 rounded-xl border border-stone-200/80 dark:border-stone-800/80 bg-stone-50/50 dark:bg-stone-950/40"
+              className="p-4 rounded-xl border border-stone-200/80 dark:border-stone-800/80 bg-stone-50/50 dark:bg-stone-950/40"
             >
               <div className="flex items-center gap-2 mb-1.5 text-amber-500">
                 <Icon icon={area.icon} className="w-4 h-4" />
-                <h4 className="text-xs font-bold text-stone-900 dark:text-stone-200">
+                <h4 className="text-sm font-semibold text-stone-900 dark:text-stone-200">
                   {area.title}
                 </h4>
               </div>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+              <p className="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">
                 {area.description}
               </p>
             </div>
@@ -88,7 +88,7 @@ export default function LabView() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? "bg-amber-500 text-stone-950 shadow-xs"
+                  ? "bg-amber-500 text-white shadow-xs"
                   : "bg-stone-100 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100"
               }`}
             >
@@ -98,8 +98,8 @@ export default function LabView() {
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                     isActive
-                      ? "bg-stone-950/20 text-stone-950 font-bold"
-                      : "bg-stone-200 dark:bg-stone-700 text-stone-500 dark:text-stone-400"
+                      ? "bg-white/20 text-white font-bold"
+                      : "bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-400"
                   }`}
                 >
                   {tab.count}
@@ -303,7 +303,7 @@ export default function LabView() {
               </div>
               <a
                 href="/contact"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 text-stone-950 hover:bg-amber-400 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 text-white hover:bg-amber-400 transition-colors"
               >
                 Get in Touch
                 <Icon icon="ph:arrow-right-bold" className="w-3.5 h-3.5" />

@@ -29,7 +29,7 @@ export default function Keypp() {
 
       if (index < input.length) {
         className =
-          input[index] === char ? "opacity-40" : "dark:text-red-400 text-red-600 opacity-40";
+          input[index] === char ? "opacity-60" : "text-red-700";
       } else if (index === input.length) {
         className = "underline decoration-2";
       }
@@ -84,7 +84,7 @@ export default function Keypp() {
           <button
             disabled={status === "idle"}
             onClick={restartTest}
-            className="text-xs flex gap-2 items-center bg-green-300 text-green-900 dark:text-green-200 dark:bg-green-900 px-2 py-1 rounded-md hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="text-xs flex gap-2 items-center bg-stone-900 text-white px-2 py-1 rounded-md hover:bg-stone-700 transition-colors disabled:bg-stone-200 disabled:text-stone-600"
           >
             Restart
             <Icon icon={"ph:arrow-clockwise"} />

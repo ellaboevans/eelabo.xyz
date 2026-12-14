@@ -64,6 +64,7 @@ export default function CommentForm({ slug, onCommentAdded }: Readonly<CommentFo
         <div
           className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm transition-all duration-300"
           style={{ background: gradient }}
+          aria-hidden="true"
         >
           {initials}
         </div>
@@ -71,6 +72,7 @@ export default function CommentForm({ slug, onCommentAdded }: Readonly<CommentFo
           <input
             type="text"
             placeholder="Your name"
+            aria-label="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={50}
@@ -78,6 +80,7 @@ export default function CommentForm({ slug, onCommentAdded }: Readonly<CommentFo
           />
           <textarea
             placeholder="Write a comment..."
+            aria-label="Your comment"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={1000}

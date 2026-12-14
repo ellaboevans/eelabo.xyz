@@ -17,7 +17,7 @@ interface CommandItem {
   onSelect: () => void;
 }
 
-export default function CommandPalette() {
+export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: boolean } = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -323,8 +323,9 @@ export default function CommandPalette() {
 
   return (
     <>
-      {/* Trigger Button in Navigation (Minimalist & Uncluttered) */}
-      <button
+      {/* Trigger button (hidden in the redesign: ⌘K / Ctrl+K still opens it) */}
+      {!hideTrigger && (
+        <button
         type="button"
         onClick={() => setIsOpen(true)}
         className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-amber-500 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-stone-800/60 transition-colors duration-200 cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
@@ -336,6 +337,7 @@ export default function CommandPalette() {
           ⌘K
         </kbd>
       </button>
+      )}
 
       {/* Modal Overlay */}
       <AnimatePresence>
@@ -426,7 +428,7 @@ export default function CommandPalette() {
                           <span
                             className={`p-1.5 rounded-lg shrink-0 transition-colors ${
                               isSelected
-                                ? "bg-amber-500 text-stone-950 font-bold"
+                                ? "bg-amber-500 text-white font-bold"
                                 : "bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400"
                             }`}
                           >
