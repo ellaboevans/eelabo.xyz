@@ -258,3 +258,24 @@ code {
     animation: none;
   }
 }
+
+/* Footer "Ask an AI" icons: the one under the pointer or keyboard focus stays
+   sharp and the others soften, like the lists above. */
+.ask-ai a {
+  transition: color 0.2s ease, background-color 0.2s ease, filter 0.25s ease, opacity 0.25s ease;
+}
+@media (hover: hover) {
+  .ask-ai:has(a:hover) a:not(:hover) {
+    filter: blur(1px);
+    opacity: 0.45;
+  }
+}
+.ask-ai:has(a:focus-visible) a:not(:focus-visible) {
+  filter: blur(1px);
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-ai a {
+    transition: none;
+  }
+}

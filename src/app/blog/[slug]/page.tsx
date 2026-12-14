@@ -50,6 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     alternates: {
       canonical: canonicalUrl,
+      types: { "text/markdown": getAbsoluteUrl(`/blog/${slug}.md`) },
     },
 
     openGraph: {
