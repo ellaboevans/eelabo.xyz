@@ -35,7 +35,7 @@ export default function BibtexCard() {
               href="https://github.com/ellaboevans/ghanaian-langid-eval"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 text-stone-950 hover:bg-amber-400 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 text-white hover:bg-amber-400 transition-colors cursor-pointer"
             >
               <Icon icon="line-md:github-loop" className="w-4 h-4" />
               Code & Splits
@@ -65,19 +65,19 @@ export default function BibtexCard() {
         </div>
 
         {/* Empirical Metrics Cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+        <div className="grid sm:grid-cols-2 gap-3 mt-6">
           {researchKeyFindings.map((finding) => (
             <div
               key={finding.label}
-              className={`p-3.5 rounded-xl border ${finding.color} flex flex-col justify-between`}
+              className={`p-4 rounded-xl border ${finding.color} flex flex-col justify-between`}
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-lg font-black tracking-tight">{finding.metric}</span>
                 <Icon icon={finding.icon} className="w-4 h-4 opacity-80" />
               </div>
               <div>
-                <p className="text-xs font-bold leading-snug">{finding.label}</p>
-                <p className="text-[11px] opacity-80 mt-1 leading-relaxed">
+                <p className="text-sm font-semibold leading-snug">{finding.label}</p>
+                <p className="text-[13px] opacity-90 mt-1 leading-relaxed">
                   {finding.description}
                 </p>
               </div>

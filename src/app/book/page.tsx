@@ -57,7 +57,7 @@ export default function BookPage() {
         </div>
         <CalendlyButton
           url={calendlyUrl}
-          className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold bg-amber-500 text-stone-900 hover:bg-amber-400 shadow-xs transition-all duration-200 cursor-pointer text-sm"
+          className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold bg-amber-500 text-white hover:bg-amber-400 shadow-xs transition-all duration-200 cursor-pointer text-sm"
         >
           <Icon icon="ph:calendar-check-bold" className="w-4 h-4" />
           Open in Popup Modal

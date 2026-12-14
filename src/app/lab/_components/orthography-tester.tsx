@@ -142,7 +142,7 @@ export default function OrthographyTester() {
               onClick={() => loadPreset(idx)}
               className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all duration-200 cursor-pointer ${
                 selectedPreset === idx
-                  ? "bg-amber-500 text-stone-950 font-semibold shadow-xs"
+                  ? "bg-amber-500 text-white font-semibold shadow-xs"
                   : "bg-stone-100 dark:bg-stone-800/70 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100"
               }`}
             >

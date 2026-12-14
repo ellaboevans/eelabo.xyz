@@ -2,13 +2,40 @@
 @plugin "@tailwindcss/typography";
 
 :root {
-  --background: oklch(0.99 0.0164 107.04);
-  /* --foreground: oklch(0.17 0.0041 106.83); */
-  --foreground: #000000;
+  --background: #fcfcfc;
+  --foreground: #111111;
+  --body: #4a4a4a;
+  --muted: #6b6b6b;
+  --hairline: #ececec;
+  --link-line: #c9c9c9;
   --background-dark: var(--foreground);
   --foreground-dark: var(--background);
-  --accent: #f59e0b;
-  --focus-ring: 1px solid #f59e0b;
+  --accent: #111111;
+  --focus-ring: 2px solid #111111;
+}
+
+/* Monochrome: the old accent colours now resolve to greys, and amber (the old
+   brand accent) to ink. Red, orange and green stay for meaning (errors, scores). */
+@theme {
+  --color-amber-50: #f5f5f5; --color-amber-100: #ebebeb; --color-amber-200: #d4d4d4; --color-amber-300: #a3a3a3;
+  --color-amber-400: #333333; --color-amber-500: #111111; --color-amber-600: #000000; --color-amber-700: #000000;
+  --color-amber-800: #111111; --color-amber-900: #111111; --color-amber-950: #0a0a0a;
+  /* stone-400 was used for small grey text that only passed on the old dark theme */
+  --color-stone-400: #5c5c5c;
+  --color-purple-50: #fafafa; --color-purple-100: #f5f5f5; --color-purple-200: #e5e5e5; --color-purple-300: #d4d4d4; --color-purple-400: #5c5c5c; --color-purple-500: #525252;
+  --color-purple-600: #404040; --color-purple-700: #262626; --color-purple-800: #171717; --color-purple-900: #111111; --color-purple-950: #0a0a0a;
+  --color-violet-50: #fafafa; --color-violet-100: #f5f5f5; --color-violet-200: #e5e5e5; --color-violet-300: #d4d4d4; --color-violet-400: #5c5c5c; --color-violet-500: #525252;
+  --color-violet-600: #404040; --color-violet-700: #262626; --color-violet-800: #171717; --color-violet-900: #111111; --color-violet-950: #0a0a0a;
+  --color-indigo-50: #fafafa; --color-indigo-100: #f5f5f5; --color-indigo-200: #e5e5e5; --color-indigo-300: #d4d4d4; --color-indigo-400: #5c5c5c; --color-indigo-500: #525252;
+  --color-indigo-600: #404040; --color-indigo-700: #262626; --color-indigo-800: #171717; --color-indigo-900: #111111; --color-indigo-950: #0a0a0a;
+  --color-blue-50: #fafafa; --color-blue-100: #f5f5f5; --color-blue-200: #e5e5e5; --color-blue-300: #d4d4d4; --color-blue-400: #5c5c5c; --color-blue-500: #525252;
+  --color-blue-600: #404040; --color-blue-700: #262626; --color-blue-800: #171717; --color-blue-900: #111111; --color-blue-950: #0a0a0a;
+  --color-sky-50: #fafafa; --color-sky-100: #f5f5f5; --color-sky-200: #e5e5e5; --color-sky-300: #d4d4d4; --color-sky-400: #5c5c5c; --color-sky-500: #525252;
+  --color-sky-600: #404040; --color-sky-700: #262626; --color-sky-800: #171717; --color-sky-900: #111111; --color-sky-950: #0a0a0a;
+  --color-cyan-50: #fafafa; --color-cyan-100: #f5f5f5; --color-cyan-200: #e5e5e5; --color-cyan-300: #d4d4d4; --color-cyan-400: #5c5c5c; --color-cyan-500: #525252;
+  --color-cyan-600: #404040; --color-cyan-700: #262626; --color-cyan-800: #171717; --color-cyan-900: #111111; --color-cyan-950: #0a0a0a;
+  --color-yellow-50: #fafafa; --color-yellow-100: #f5f5f5; --color-yellow-200: #e5e5e5; --color-yellow-300: #d4d4d4; --color-yellow-400: #5c5c5c; --color-yellow-500: #525252;
+  --color-yellow-600: #404040; --color-yellow-700: #262626; --color-yellow-800: #171717; --color-yellow-900: #111111; --color-yellow-950: #0a0a0a;
 }
 
 
@@ -19,7 +46,8 @@
 
 *:focus-visible:not(input):not(textarea):not([contenteditable="true"]) {
   outline: var(--focus-ring);
-  outline-offset: 1px;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 .dark ::selection {
@@ -75,7 +103,89 @@ html {
 }
 
 body {
-  @apply font-(family-name:--font-paragraph) font-medium leading-relaxed text-pretty tracking-tight text-stone-600 dark:text-stone-300 overflow-x-hidden;
+  @apply font-(family-name:--font-paragraph) font-normal text-pretty overflow-x-hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every field, frame and code editor shows a clear ring when focused, even where a
+   component turned outlines off. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+iframe:focus-visible,
+.cm-editor.cm-focused {
+  outline: 2px solid var(--foreground) !important;
+  outline-offset: 2px;
+}
+
+/* Underlined links (the redesign's one link style) */
+.u {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.u:hover,
+.u[aria-current="page"] {
+  text-decoration-color: var(--foreground);
+}
+button.u {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Lists where the row you point at stays sharp and the rest blur, like Focal */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.rows .row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 16px;
+  padding: 9px 0;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: opacity 0.25s, filter 0.25s;
+}
+.rows .row b {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.rows .row .muted {
+  color: var(--muted);
+}
+.rows .row .when {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .rows:hover .row {
+    opacity: 0.32;
+    filter: blur(1.2px);
+  }
+  .rows .row:hover {
+    opacity: 1;
+    filter: none;
+  }
+}
+.rows:has(.row:focus-visible) .row:not(:focus-visible) {
+  opacity: 0.32;
+  filter: blur(1.2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rows .row {
+    transition: none;
+  }
 }
 
 h1,
@@ -84,7 +194,8 @@ h3,
 h4,
 h5,
 h6 {
-  @apply font-(family-name:--font-heading)  text-stone-900 dark:text-stone-100;
+  @apply font-(family-name:--font-heading);
+  color: var(--foreground);
 }
 
 .good-to-know {
@@ -128,4 +239,22 @@ code {
 .dark code {
   /* background-color: rgb(41 37 36); */
   color: rgb(245 245 244);
+}
+
+/* Page entrance */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.page-in {
+  /* "backwards", not "both": a transform left on after the fade would make
+     this wrapper the frame for every position: fixed element inside it. */
+  animation: page-in 0.35s ease-out backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
 }

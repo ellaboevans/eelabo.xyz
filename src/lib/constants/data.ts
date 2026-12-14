@@ -1,5 +1,9 @@
 export type Project = {
   title: string;
+  /** Short name for the home page list. */
+  name: string;
+  /** One line for the home page list. */
+  summary: string;
   description: string;
   longDescription?: string;
   link: string;
@@ -45,6 +49,8 @@ export const impactMetrics = [
 export const projects: Project[] = [
   {
     title: "Focal: Blur Everything but Your Window",
+    name: "Focal",
+    summary: "Blurs everything but the window you’re using. Mac and Windows.",
     description:
       "A free, open-source app for Mac and Windows that keeps the window you're using sharp and softens everything behind it. Switch windows and the focus follows. Nothing to grant, nothing collected.",
     longDescription:
@@ -76,6 +82,8 @@ export const projects: Project[] = [
   },
   {
     title: "Big Studio: Photo Studio in the Browser",
+    name: "Big Studio",
+    summary: "A 3D photo studio in the browser. Nothing is uploaded.",
     description:
       "Light a product in a 3D room, take the shot, record a turntable video and edit it. No account, nothing is uploaded, and everything stays on your device. Desktop only.",
     longDescription:
@@ -108,6 +116,8 @@ export const projects: Project[] = [
   },
   {
     title: "InkBoard: Living Poetry Canvas",
+    name: "InkBoard",
+    summary: "A living public board of poems, grouped by author.",
     description:
       "A spatial, living public board of poems grouped by author. Wander the canvas, read new work, and follow your favorite poets.",
     longDescription:
@@ -134,6 +144,8 @@ export const projects: Project[] = [
   },
   {
     title: "Ghanaian Language Identification & Error Analysis",
+    name: "Ghanaian Language ID",
+    summary: "How GlotLID and AfroLID handle Twi, Fante, Nzema and Pidgin.",
     description:
       "A computational linguistics evaluation measuring how off-the-shelf LID systems (GlotLID, AfroLID) and linear SVM baselines perform across Twi, Fante, Nzema, and Ghanaian Pidgin.",
     longDescription:
@@ -163,6 +175,8 @@ export const projects: Project[] = [
   },
   {
     title: "Ark: VS Code Disaster Recovery",
+    name: "Ark",
+    summary: "Back up and restore your whole VS Code setup in one click.",
     description:
       "A VS Code extension that backs up and restores your entire environment (extensions, settings, keybindings) in one click. Never lose your setup again.",
     longDescription:
@@ -190,6 +204,8 @@ export const projects: Project[] = [
   },
   {
     title: "JED: Event & USSD Platform",
+    name: "JED",
+    summary: "Event ticketing with offline USSD voting. GH₵500K+ processed.",
     description:
       "An online event management and ticketing platform integrated with an offline USSD voting engine.",
     longDescription:
@@ -216,6 +232,8 @@ export const projects: Project[] = [
   },
   {
     title: "ST School",
+    name: "ST School",
+    summary: "School management for admins, teachers and students.",
     description:
       "A school management application designed to streamline administrative tasks and enhance communication between instructors and students.",
     longDescription:
@@ -239,6 +257,8 @@ export const projects: Project[] = [
   },
   {
     title: "Schematics",
+    name: "Schematics",
+    summary: "Angular components with OnPush change detection by default.",
     description:
       "A custom Angular schematic that simplifies and standardizes the generation of Angular components with ChangeDetectionStrategy.OnPush by default.",
     longDescription:
@@ -261,6 +281,8 @@ export const projects: Project[] = [
   },
   {
     title: "Storyblok Field Plugin",
+    name: "Storyblok Field Plugin",
+    summary: "A custom field with asset picking and modal editing.",
     description:
       "A Storyblok field plugin application showcasing fundamental features including value updates, modal toggling, and asset selection.",
     longDescription:
@@ -364,6 +386,9 @@ export const playgrounds = [
 export const techInhabitants = [
   {
     name: "AmaliTech Ghana Ltd.",
+    shortName: "AmaliTech Ghana",
+    years: "2024–",
+    summary: "Software engineer. Reusable UI, SEO and multi-market features for a content-commerce platform.",
     role: "Software Engineer",
     link: "https://amalitech.com/",
     duration: "Oct 2024 - Present",
@@ -373,6 +398,9 @@ export const techInhabitants = [
   },
   {
     name: "Slightly Techie",
+    shortName: "Slightly Techie",
+    years: "2023–",
+    summary: "Community member.",
     role: "Community Member",
     link: "https://slightlytechie.com/",
     duration: "Jul 2023 - Present",
@@ -382,6 +410,9 @@ export const techInhabitants = [
   },
   {
     name: "GDSC, KNUST",
+    shortName: "GDSC, KNUST",
+    years: "2023–24",
+    summary: "Core team. Hands-on web, mobile and cloud sessions for students.",
     role: "Core Team Member",
     link: "https://g.dev/eelabo",
     duration: "Oct 2023 - Jun 2024",

@@ -12,10 +12,10 @@ export default function BlogThumbnail({ posts }: { posts: ContentMetadata[] }) {
             alt={post.title}
             width={500}
             height={500}
-            className="h-full w-full object-cover scale-105 group-hover:scale-100 transition-all duration-500"
+            className="h-full w-full object-cover scale-105 grayscale group-hover:grayscale-0 group-hover:scale-100 transition-all duration-500 motion-reduce:transition-none"
           />
-          <div className="absolute bottom-0 left-0 w-full p-3 bg-gradient-to-t from-black/60 to-transparent">
-            <p className="text-xs font-medium text-white/80 flex items-center justify-between">
+          <div className="absolute bottom-0 left-0 w-full p-3 bg-black/70">
+            <p className="text-xs font-medium text-white flex items-center justify-between">
               <span>
                 {new Date(post.createdAt).toLocaleDateString("en-US", {
                   month: "short",

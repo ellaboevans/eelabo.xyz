@@ -12,7 +12,7 @@ export default function ThemeColorMeta() {
       document.head.appendChild(metaThemeColor);
     }
 
-    metaThemeColor.setAttribute("content", "oklch(0.17 0.0041 106.83)");
+    metaThemeColor.setAttribute("content", "#FCFCFC");
   }, []);
 
   return null;
