@@ -28,6 +28,10 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["@iconify/react"],
   },
+  // A Markdown version of each post, for AI assistants and agents (src/lib/llms.ts).
+  async rewrites() {
+    return [{ source: "/blog/:slug([a-z0-9-]+)\\.md", destination: "/blog/:slug/markdown" }];
+  },
 };
 
 const withMDX = createMDX({
