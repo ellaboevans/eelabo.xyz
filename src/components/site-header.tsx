@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import Signature from "@/components/signature";
 
 const routes = [
   { label: "Blog", path: "/blog" },
@@ -52,7 +53,7 @@ export default function SiteHeader() {
         <div>
           <Name className="m-0 text-[15px] font-semibold tracking-[-0.01em] leading-[1.6] font-(family-name:--font-paragraph)">
             {isHome ? (
-              "Evans Elabo"
+              <Signature className="w-[236px] max-w-full mb-1.5 text-(--foreground)" />
             ) : (
               <Link href="/" className="text-(--foreground) no-underline">
                 Evans Elabo
