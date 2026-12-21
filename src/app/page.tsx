@@ -6,6 +6,9 @@ import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import CalendlyButton from "@/components/calendly-button";
 import { getAllContentMetadata } from "@/lib/utils/content-metadata";
+import { getContributionCalendar, getGitHubProfile, GITHUB_USERNAME } from "@/lib/github-contributions";
+import ContributionGraph from "@/components/contribution-graph";
+import GitHubHovercard from "@/components/github-hovercard";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Software Engineer & Researcher - Evans Elabo",
@@ -43,7 +46,11 @@ function Section({ title, children, action }: { title: string; children: React.R
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export default async function Home() {
-  const posts = await getAllContentMetadata({ published: true, sortBy: "createdAt", sortDirection: "desc" });
+  const [posts, calendar, profile] = await Promise.all([
+    getAllContentMetadata({ published: true, sortBy: "createdAt", sortDirection: "desc" }),
+    getContributionCalendar(),
+    getGitHubProfile(),
+  ]);
   const playground = Object.fromEntries(playgrounds.map((p) => [p.name, p.path]));
 
   return (
@@ -103,6 +110,28 @@ export default async function Home() {
           })}
         </div>
       </Section>
+
+      {calendar && (
+        <Section
+          title="Contributions"
+          action={
+            profile ? (
+              <GitHubHovercard profile={profile} contributions={calendar.total} className="u text-[13px] text-(--muted)!">
+                @{GITHUB_USERNAME} on GitHub
+              </GitHubHovercard>
+            ) : (
+              <a className="u text-[13px] text-(--muted)!" href={`https://github.com/${GITHUB_USERNAME}`} {...ext}>
+                @{GITHUB_USERNAME} on GitHub
+              </a>
+            )
+          }
+        >
+          <p className="m-0 text-(--body)">
+            {calendar.total.toLocaleString("en-US")} contributions in the last year
+          </p>
+          <ContributionGraph calendar={calendar} />
+        </Section>
+      )}
 
       <Section title="Research">
         <p className="m-0 text-(--body)">
