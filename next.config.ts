@@ -19,6 +19,10 @@ const nextConfig = {
         protocol: "https" as const,
         hostname: "tryinkboard.elabo.me",
       },
+      {
+        protocol: "https" as const,
+        hostname: "avatars.githubusercontent.com",
+      },
     ],
   },
   eslint: {
