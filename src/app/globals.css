@@ -12,6 +12,13 @@
   --foreground-dark: var(--background);
   --accent: #111111;
   --focus-ring: 2px solid #111111;
+  /* Colour that carries meaning, used as text on paper or white only (the lab's
+     risk levels, error rates and scores). Contrast on #fcfcfc: 6.3, 5.1 and 4.9. */
+  --error: #b91c1c;
+  --warning: #c2410c;
+  --ok: #15803d;
+  /* Outline for fields and sliders: 3.4:1 on paper, enough to see the control. */
+  --control-line: #8a8a8a;
 }
 
 /* Monochrome: the old accent colours now resolve to greys, and amber (the old
@@ -690,5 +697,729 @@ code {
   }
   .signature-flag {
     animation: none;
+  }
+}
+
+/* The 3D lab. It is laid out (so the canvas can draw) but invisible until its
+   first frame, then opens as a modal dialog over the classic lab and fades in. */
+dialog.lab-3d {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--background);
+  color: var(--foreground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease-out;
+}
+dialog.lab-3d[open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+dialog.lab-3d::backdrop {
+  background: transparent;
+}
+html:has(dialog.lab-3d[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.lab-3d {
+    transition-duration: 0.15s;
+  }
+}
+/* ------------------------------------------------------------------------ */
+/* The 3D view's HTML: top bar, station bar, panel or sheet, and the canvas.  */
+/* Layouts (data-layout): rail = desktop, side = landscape tablet, sheet =    */
+/* phones and upright tablets. See src/app/lab/_3d/ui/use-lab-layout.ts.      */
+/* ------------------------------------------------------------------------ */
+.lab-3d-shell {
+  --lab-top: 52px;
+  --lab-rail: 188px;
+  --lab-panel: 400px;
+  position: absolute;
+  inset: 0;
+  color: var(--foreground);
+}
+.lab-3d-shell[data-layout="side"] {
+  --lab-panel: min(380px, 46vw);
+}
+
+.lab-skip {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 30;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+  text-decoration: none;
+}
+.lab-skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lab-topbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  height: var(--lab-top);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 20px;
+  background: var(--background);
+  border-bottom: 1px solid var(--hairline);
+}
+@media (max-width: 479px) {
+  .lab-topbar {
+    gap: 12px;
+    padding: 0 16px;
+  }
+}
+
+.lab-segmented {
+  display: inline-flex;
+}
+.lab-segmented button {
+  padding: 3px 10px;
+  border: 1px solid var(--hairline);
+  background: #ffffff;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.lab-segmented button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.lab-segmented button:last-child {
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+}
+.lab-segmented button[aria-pressed="true"] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+  cursor: default;
+}
+.lab-segmented button[aria-pressed="false"]:hover {
+  color: var(--foreground);
+}
+
+/* Desktop: the station bar as a rail, with the ink line drawn down it. */
+.lab-rail-area {
+  position: absolute;
+  top: var(--lab-top);
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  width: var(--lab-rail);
+  padding: 20px 14px;
+  overflow-y: auto;
+  background: var(--background);
+  border-right: 1px solid var(--hairline);
+}
+.lab-rail ol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-rail ol::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: var(--foreground);
+}
+.lab-rail a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px 6px 24px;
+  border-radius: 6px;
+  color: var(--body);
+  font-size: 14px;
+  text-decoration: none;
+}
+.lab-rail a::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translateY(-50%);
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--background);
+}
+.lab-rail a:hover {
+  background: #f3f3f3;
+  color: var(--foreground);
+}
+.lab-rail a[aria-current="step"] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.lab-rail a[aria-current="step"]::before {
+  background: var(--foreground);
+}
+.lab-stop-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Side panels and sheets: the station bar as eight numbered stops. */
+.lab-stops ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-stops a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--body);
+  text-decoration: none;
+}
+.lab-stops .lab-stop-num {
+  color: inherit;
+}
+.lab-stops a:hover {
+  border-color: var(--control-line);
+  color: var(--foreground);
+}
+.lab-stops a[aria-current="step"] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.lab-side-panel {
+  position: absolute;
+  top: var(--lab-top);
+  bottom: 0;
+  right: 0;
+  z-index: 10;
+  width: var(--lab-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 20px 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background);
+  border-left: 1px solid var(--hairline);
+}
+
+/* The stage: the part of the screen the 3D view has. The view fills it, and its
+   on-screen controls (hints, look buttons, the reticle) lie over it as siblings. */
+.lab-stage {
+  position: absolute;
+  top: var(--lab-top);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+}
+.lab-3d-shell[data-layout="rail"] .lab-stage {
+  left: var(--lab-rail);
+  right: var(--lab-panel);
+}
+.lab-3d-shell[data-layout="side"] .lab-stage {
+  right: var(--lab-panel);
+}
+/* Phones: the view stops at the top of the sheet's peek (--lab-peek, set in lab-3d.tsx), so
+   the sheet at rest never covers the view or its focus ring. Pulled up, it slides over it. */
+.lab-3d-shell[data-layout="sheet"] .lab-stage {
+  bottom: var(--lab-peek, 0px);
+}
+.lab-canvas {
+  position: absolute;
+  inset: 0;
+  /* Vertical pans and pinch zoom stay with the browser; sideways swipes come to us. */
+  touch-action: pan-y pinch-zoom;
+}
+/* The canvas paints over its parent's outline, so the focus ring is drawn on top of it. */
+dialog.lab-3d .lab-canvas:focus-visible {
+  outline: none;
+}
+.lab-canvas:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--foreground);
+  pointer-events: none;
+}
+/* The 3D view's instructions: read out as its description, and shown when it takes keyboard
+   focus, until a key is pressed or focus leaves (data-help, set in lab-3d.tsx). */
+.lab-canvas-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lab-canvas[data-help="true"] .lab-canvas-help {
+  z-index: 2;
+  left: 12px;
+  top: 12px;
+  width: auto;
+  height: auto;
+  max-width: min(520px, calc(100% - 24px));
+  padding: 8px 10px;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--body);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Phones and upright tablets: bar and panel in a bottom sheet. */
+.lab-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  border-top: 1px solid var(--hairline);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -10px 30px -20px rgba(17, 17, 17, 0.4);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.lab-sheet[data-dragging="true"] {
+  transition: none;
+}
+.lab-sheet-header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 16px 12px;
+  touch-action: none;
+}
+.lab-sheet-grabber {
+  width: 36px;
+  height: 4px;
+  margin: 2px auto 0;
+  border-radius: 2px;
+  background: #c9c9c9;
+  cursor: grab;
+}
+.lab-sheet-body {
+  flex: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-sheet {
+    transition-duration: 0.1s;
+  }
+}
+
+.lab-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.lab-icon-button:not([aria-disabled="true"]):hover {
+  border-color: var(--control-line);
+}
+.lab-icon-button[aria-disabled="true"] {
+  background: var(--background);
+  color: var(--muted);
+  cursor: default;
+}
+
+.lab-tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  padding: 4px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px -10px rgba(17, 17, 17, 0.35);
+}
+
+dialog.lab-shortcuts {
+  /* Tailwind's reset zeroes margins; auto is what centres a modal dialog. */
+  margin: auto;
+  width: 100%;
+  max-width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+}
+dialog.lab-shortcuts::backdrop {
+  background: rgba(17, 17, 17, 0.28);
+}
+.lab-shortcuts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--background);
+}
+.lab-kbd {
+  display: inline-block;
+  min-width: 22px;
+  margin-right: 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: center;
+}
+.lab-button {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Token Tax panel, classic page: a token's text and byte count, above it. */
+.lab-token-tip {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, calc(-100% - 6px));
+  padding: 3px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px -10px rgba(17, 17, 17, 0.35);
+}
+
+/* ------------------------------------------------------------------------ */
+/* The 3D lab's ways in: Walk, Look, VR Preview and VR                        */
+/* ------------------------------------------------------------------------ */
+
+/* Three or more view buttons: the inner ones join up. */
+.lab-segmented button + button {
+  border-left: 0;
+}
+/* Drawn by us, not the system: Safari keeps a native select at its own height whatever
+   min-height says, which left it 22 px tall where a touch target must be 44. */
+.lab-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 3px 26px 3px 8px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23111111' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 6px center / 14px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Dragging looks around in these modes, so the browser leaves vertical drags to us too. */
+.lab-3d-shell[data-view="walk"] .lab-canvas,
+.lab-3d-shell[data-view="look"] .lab-canvas,
+.lab-3d-shell[data-view="preview"] .lab-canvas {
+  touch-action: none;
+}
+
+/* Everything drawn over the view. Only its controls take pointer events. */
+.lab-immersive {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* The comfort vignette: the edges fade to paper as --amount rises with speed and turning. */
+.lab-vignette {
+  --amount: 0;
+  position: absolute;
+  inset: 0;
+  opacity: var(--amount);
+  background: radial-gradient(
+    ellipse at 50% calc((100% - var(--inset)) / 2),
+    transparent calc(62% - var(--amount) * 26%),
+    var(--background) calc(98% - var(--amount) * 16%)
+  );
+}
+/* The teleport blink: a quick fade through paper (fx.ts sets its timing). */
+.lab-blink {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  opacity: 0;
+  transition-property: opacity;
+  transition-timing-function: ease-in-out;
+}
+/* The gaze reticle, in the middle of the part of the view the sheet leaves uncovered. */
+.lab-reticle {
+  --progress: 0;
+  position: absolute;
+  left: 50%;
+  top: calc((100% - var(--inset)) / 2);
+  transform: translate(-50%, -50%);
+}
+.lab-reticle[hidden] {
+  display: none;
+}
+.lab-reticle circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+.lab-reticle-track {
+  stroke: rgba(17, 17, 17, 0.35);
+}
+.lab-reticle[data-on="true"] .lab-reticle-track {
+  stroke: var(--foreground);
+}
+/* The countdown: the ring fills clockwise from the top as the dwell runs. */
+.lab-reticle-fill {
+  stroke: var(--foreground);
+  stroke-width: 4 !important;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress));
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+.lab-reticle-dot {
+  fill: var(--foreground) !important;
+  stroke: #ffffff !important;
+  stroke-width: 1 !important;
+}
+.lab-reticle[data-mode="crosshair"] .lab-reticle-track,
+.lab-reticle[data-mode="crosshair"] .lab-reticle-fill {
+  display: none;
+}
+/* Hints, notices and the motion controls, bottom left, above any sheet. */
+.lab-immersive-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--inset) + 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.lab-immersive-hint,
+.lab-immersive-note {
+  margin: 0;
+  max-width: min(560px, 100%);
+  padding: 6px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--body);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.lab-immersive-note {
+  color: var(--foreground);
+}
+.lab-immersive-note:empty {
+  display: none;
+}
+.lab-immersive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+.lab-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-blink {
+    transition: none;
+  }
+}
+/* While the view's own instructions show at the top, the hint would repeat them. */
+.lab-stage:has(.lab-canvas[data-help="true"]) .lab-immersive-hint {
+  display: none;
+}
+
+/* The look buttons: turn and look by steps, for pointers that can't drag (WCAG 2.5.7). */
+.lab-look {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--inset) + 12px);
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.lab-look .lab-icon-button {
+  background: rgba(255, 255, 255, 0.94);
+}
+/* Where the hints and the look buttons would meet, the hints take the row above. */
+.lab-immersive:has(.lab-look) .lab-immersive-bar {
+  right: 150px;
+}
+@media (any-pointer: coarse) {
+  .lab-immersive:has(.lab-look) .lab-immersive-bar {
+    right: 12px;
+    bottom: calc(var(--inset) + 64px);
+  }
+}
+
+/* A narrow top bar: the title goes first, then the word "View" (its select keeps the name). */
+@media (max-width: 399px) {
+  .lab-topbar-title {
+    display: none;
+  }
+  .lab-topbar {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 349px) {
+  .lab-view-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Target size (WCAG 2.2, 2.5.8)                                              */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * Every link, button and field that stands on its own is at least 24 by 24
+ * CSS pixels, and 44 by 44 where there is a touch screen. `hit` is for text
+ * links and buttons, which would otherwise be as tall as their line of text;
+ * `hit-min` only sets the minimum, for things with their own layout (labels,
+ * fields). Links in the middle of a sentence are left alone: that is the
+ * criterion's inline exception.
+ */
+.hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
+.hit-min {
+  min-height: 24px;
+}
+.lab-select {
+  min-height: 24px;
+}
+/* A range input is as tall as its thumb by default; the track stays centred in a taller box. */
+.lab-range {
+  height: 24px;
+}
+@media (any-pointer: coarse) {
+  .hit,
+  .lab-button,
+  .lab-chip,
+  .lab-select,
+  .lab-segmented button,
+  .lab-rail a {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .hit-min {
+    min-height: 44px;
+  }
+  .lab-range {
+    height: 44px;
+  }
+  .lab-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .lab-stops a {
+    min-width: 44px;
+    height: 44px;
+  }
+  .ask-ai a {
+    width: 44px;
+    height: 44px;
+  }
+  /* Rows of 44 px links that wrap don't also need the wide gap between rows. */
+  .hit-row {
+    row-gap: 2px;
   }
 }

@@ -55,7 +55,7 @@ export default function SiteHeader() {
             {isHome ? (
               <Signature className="w-[236px] max-w-full mb-1.5 text-(--foreground)" />
             ) : (
-              <Link href="/" className="text-(--foreground) no-underline">
+              <Link href="/" className="hit text-(--foreground) no-underline">
                 Evans Elabo
               </Link>
             )}
@@ -70,12 +70,12 @@ export default function SiteHeader() {
         </div>
         <AccraClock />
       </div>
-      <nav aria-label="Main" className="flex gap-[18px] flex-wrap text-[14px]">
+      <nav aria-label="Main" className="hit-row flex gap-[18px] flex-wrap text-[14px]">
         {routes.map((route) => (
           <Link
             key={route.path}
             href={route.path}
-            className="u"
+            className="u hit"
             aria-current={isActive(route.path) ? "page" : undefined}
           >
             {route.label}
