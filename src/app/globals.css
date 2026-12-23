@@ -2378,3 +2378,253 @@ dialog.lab-shortcuts[data-closing]::backdrop {
     animation: none;
   }
 }
+
+/* ── 2026 in review: slides drifting round a loop, opened into a full view ─────────── */
+.retro-stage {
+  --retro-card: 150px;
+  position: relative;
+  /* Wider than the text column, so the loop has room to breathe. */
+  width: min(100vw, 880px);
+  margin-left: calc(50% - min(50vw, 440px));
+  height: 340px;
+  /* Clip the sides only, so the shadows underneath aren't cut off. */
+  overflow-x: clip;
+  /* Keep the cards' stacking inside the loop, under the page's dialogs and header. */
+  isolation: isolate;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.retro-stage:active {
+  cursor: grabbing;
+}
+.retro-ring {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.retro-item {
+  --depth: 1;
+  position: absolute;
+  left: 50%;
+  top: var(--retro-cy, 50%);
+  width: var(--retro-card);
+  margin-left: calc(var(--retro-card) / -2);
+  margin-top: calc(var(--retro-card) * -0.625);
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.retro-stage[data-ready] .retro-item {
+  opacity: 1;
+}
+.retro-item[data-open] {
+  visibility: hidden;
+}
+.retro-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fcfcfc;
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 calc(6px + var(--depth) * 14px) calc(14px + var(--depth) * 24px) -12px rgb(0 0 0 / 0.35);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.35s ease;
+}
+.retro-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* Cards at the back sit in a little shade. */
+.retro-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fcfcfc;
+  opacity: calc((1 - var(--depth)) * 0.42);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+@media (hover: hover) {
+  .retro-card:hover {
+    transform: translateY(-6px);
+  }
+  .retro-card:hover::after {
+    opacity: 0;
+  }
+}
+.retro-card:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}
+.retro-card:focus-visible::after {
+  opacity: 0;
+}
+
+.retro-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 56px 16px 20px;
+}
+.retro-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(17 17 17 / 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.retro-viewer[data-leaving] {
+  pointer-events: none;
+}
+/* The controls fade in once the slide has mostly grown, and out as soon as it starts to shrink. */
+.retro-controls,
+.retro-close {
+  animation: retro-fade 0.28s 0.18s ease-out both;
+}
+.retro-viewer[data-leaving] .retro-controls,
+.retro-viewer[data-leaving] .retro-close {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.14s ease-in;
+}
+@keyframes retro-fade {
+  from {
+    opacity: 0;
+  }
+}
+.retro-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-height: 100%;
+}
+.retro-figure {
+  position: relative;
+  /* As large as fits: 4:5, under the controls, never wider than the screen. */
+  height: min(calc(100dvh - 150px), calc((100vw - 32px) * 1.25), 900px);
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fcfcfc;
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.6);
+  touch-action: pan-y;
+  transform-origin: center;
+  will-change: transform;
+}
+.retro-figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.retro-figure-img[data-dir="1"] {
+  animation: retro-in-next 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+}
+.retro-figure-img[data-dir="-1"] {
+  animation: retro-in-prev 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes retro-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes retro-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+.retro-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+}
+.retro-caption {
+  margin: 0;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.retro-count {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.72);
+}
+.retro-nav,
+.retro-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.retro-nav svg,
+.retro-close svg {
+  width: 18px;
+  height: 18px;
+}
+.retro-nav:hover,
+.retro-close:hover {
+  background: rgb(255 255 255 / 0.18);
+  border-color: rgb(255 255 255 / 0.5);
+}
+.retro-nav:active {
+  transform: scale(0.94);
+}
+.retro-nav:focus-visible,
+.retro-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.retro-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-item,
+  .retro-card,
+  .retro-card::after {
+    transition: none;
+  }
+  .retro-figure-img[data-dir],
+  .retro-controls,
+  .retro-close {
+    animation: none;
+  }
+}

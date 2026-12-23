@@ -9,6 +9,7 @@ import { getAllContentMetadata } from "@/lib/utils/content-metadata";
 import { getContributionCalendar, getGitHubProfile, GITHUB_USERNAME } from "@/lib/github-contributions";
 import ContributionGraph from "@/components/contribution-graph";
 import GitHubHovercard from "@/components/github-hovercard";
+import RetroRing from "@/components/retro-ring";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Software Engineer & Researcher - Evans Elabo",
@@ -87,6 +88,13 @@ export default async function Home() {
           </a>
           .
         </p>
+      </Section>
+
+      <Section title="2026 in review">
+        <p className="m-0 text-(--body)">
+          Exhausting and super: my year in nine slides. Open any one to read it, or drag to turn them.
+        </p>
+        <RetroRing />
       </Section>
 
       <Section
