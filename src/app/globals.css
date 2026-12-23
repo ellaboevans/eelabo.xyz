@@ -2283,3 +2283,65 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   overflow-wrap: anywhere;
 }
 
+
+/* Footer sign-off (components/parting-words.tsx) ----------------------------- */
+/* "yɛbɛhyia bio" set edge to edge. The stage's bottom edge is the floor the
+   letters stand on, drawn as a hairline; the space above is room to throw them. */
+.parting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+}
+.parting-stage {
+  --parting-size: 72px;
+  position: relative;
+  height: calc(var(--parting-size) * 1.45);
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--hairline);
+  /* Let a finger still scroll the page; only the letters themselves are grabbable. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.parting-line {
+  margin: 0;
+  width: 100%;
+  line-height: 1;
+}
+.parting-glyphs {
+  display: inline-flex;
+  white-space: nowrap;
+  font-size: var(--parting-size);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--foreground);
+  /* Room for the descender of the y, so its ink clears the floor line. */
+  padding-bottom: 0.1em;
+}
+.parting-glyph {
+  display: inline-block;
+  will-change: transform;
+}
+.parting-space {
+  display: inline-block;
+  width: 0.24em;
+}
+.parting-stage[data-motion="on"] .parting-glyph {
+  cursor: grab;
+  touch-action: none;
+}
+.parting-stage[data-holding] .parting-glyph,
+.parting-stage[data-holding] {
+  cursor: grabbing;
+}
+.parting-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}

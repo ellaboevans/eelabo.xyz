@@ -1,5 +1,6 @@
 import AskAi from "@/components/ask-ai";
 import CalendlyButton from "@/components/calendly-button";
+import PartingWords from "@/components/parting-words";
 import { askAiPrompt } from "@/lib/llms";
 
 export default function SiteFooter() {
@@ -39,6 +40,7 @@ export default function SiteFooter() {
           </a>
         </p>
       </div>
+      <PartingWords />
     </footer>
   );
 }
