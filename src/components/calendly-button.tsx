@@ -22,6 +22,7 @@ export default function CalendlyButton({
       onClick={() => openCalendly(url)}
       className={className}
       aria-label={ariaLabel}
+      aria-haspopup="dialog"
     >
       {children}
     </button>

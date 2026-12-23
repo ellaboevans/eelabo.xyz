@@ -37,6 +37,10 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["@iconify/react"],
   },
+  // Booking is a popup now: old /book links open it on the contact page.
+  async redirects() {
+    return [{ source: "/book", destination: "/contact?book=1", permanent: true }];
+  },
   // A Markdown version of each post, for AI assistants and agents (src/lib/llms.ts).
   async rewrites() {
     return [{ source: "/blog/:slug([a-z0-9-]+)\\.md", destination: "/blog/:slug/markdown" }];
