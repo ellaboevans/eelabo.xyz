@@ -71,12 +71,12 @@ export default function SiteHeader() {
         </div>
         <AccraClock />
       </div>
-      <nav aria-label="Main" className="flex gap-[18px] flex-wrap text-[14px]">
+      <nav aria-label="Main" className="hit-row flex gap-[18px] flex-wrap text-[14px]">
         {routes.map((route) => (
           <Link
             key={route.path}
             href={route.path}
-            className="u"
+            className="u hit"
             aria-current={isActive(route.path) ? "page" : undefined}
           >
             {route.label}

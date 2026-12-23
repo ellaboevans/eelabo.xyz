@@ -19,6 +19,9 @@ export interface CorpusSample {
   annotatorNote: string;
 }
 
+/** The lab's name, as the site's navigation and the lab's own pages show it. */
+export const labName = "Language Research Lab";
+
 export const labManifesto = {
   title: "Computational Linguistics & Language Lab",
   subtitle: "Investigating orthographic variation, dialect continuum gradience, and NLP evaluation across West African languages.",
@@ -56,6 +59,10 @@ export interface DialectVarietyMeta {
   accentColor: string;
   badgeClass: string;
   isoCode: string;
+  /** One-word name for tight spots (slider stops, table headers). */
+  short: string;
+  /** BCP 47 tag, so screen readers switch voice for text in this variety. */
+  lang: string;
 }
 
 export const continuumVarieties: DialectVarietyMeta[] = [
@@ -68,6 +75,8 @@ export const continuumVarieties: DialectVarietyMeta[] = [
     accentColor: "#f59e0b",
     badgeClass: "text-amber-400 bg-amber-500/10 border-amber-500/20",
     isoCode: "aka / twi",
+    short: "Akuapem",
+    lang: "tw",
   },
   {
     id: "asante",
@@ -78,6 +87,8 @@ export const continuumVarieties: DialectVarietyMeta[] = [
     accentColor: "#fbbf24",
     badgeClass: "text-yellow-400 bg-yellow-500/10 border-yellow-500/20",
     isoCode: "aka / twi",
+    short: "Asante",
+    lang: "tw",
   },
   {
     id: "fante",
@@ -88,6 +99,8 @@ export const continuumVarieties: DialectVarietyMeta[] = [
     accentColor: "#a855f7",
     badgeClass: "text-purple-400 bg-purple-500/10 border-purple-500/20",
     isoCode: "aka / fat",
+    short: "Fante",
+    lang: "fat",
   },
   {
     id: "nzema",
@@ -98,6 +111,8 @@ export const continuumVarieties: DialectVarietyMeta[] = [
     accentColor: "#10b981",
     badgeClass: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
     isoCode: "nzi",
+    short: "Nzema",
+    lang: "nzi",
   },
   {
     id: "pidgin",
@@ -108,6 +123,8 @@ export const continuumVarieties: DialectVarietyMeta[] = [
     accentColor: "#06b6d4",
     badgeClass: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
     isoCode: "gpe",
+    short: "Pidgin",
+    lang: "gpe",
   },
 ];
 
@@ -497,7 +514,7 @@ export const corpusSamples: CorpusSample[] = [
   },
   {
     id: "TW-195",
-    variety: "twi",
+    variety: "fante",
     dialect: "Fante",
     register: "social-media",
     text: "Ɔbaatan pa no kɔr gua do ndɛ anapa kɔtɔɔ edziban maa ne mba.",
@@ -533,13 +550,24 @@ export const bibtexData = `@misc{elabo2026ghanaian,
   note={Computational Linguistics Evaluation and Error Analysis on Akan-continuum varieties}
 }`;
 
-export const researchKeyFindings = [
+export type FindingMeaning = "error" | "warning" | "score";
+
+export const researchKeyFindings: {
+  metric: string;
+  label: string;
+  description: string;
+  icon: string;
+  color: string;
+  /** What the number means, which decides its colour: red errors, orange warnings, green scores. */
+  meaning: FindingMeaning;
+}[] = [
   {
     metric: "42% - 88%",
     label: "Informal Orthography Error Spike",
     description: "Substituting ASCII vowels (e/o) for standard characters (ɛ/ɔ) increases classification errors from 2%–27% up to 42% (GlotLID), 77% (baseline), and 88% (AfroLID).",
     icon: "ph:warning-circle-bold",
     color: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+    meaning: "error",
   },
   {
     metric: "88% vs 22%",
@@ -547,6 +575,7 @@ export const researchKeyFindings = [
     description: "Pretrained LID systems recognize Ghanaian Pidgin with 88% recall when Nigerian markers (dey, wey, abeg) are present, but plummet to 22% recall on authentic Ghanaian phrasing.",
     icon: "ph:chart-bar-bold",
     color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+    meaning: "warning",
   },
   {
     metric: "48% Fallback",
@@ -554,6 +583,7 @@ export const researchKeyFindings = [
     description: "When confronted with Ghanaian Pidgin or Akan code-mixing, AfroLID defaults to Wolof (wol) as a catch-all output in nearly half of social media test instances.",
     icon: "ph:arrows-split-bold",
     color: "text-purple-400 bg-purple-500/10 border-purple-500/20",
+    meaning: "error",
   },
   {
     metric: "0.997 Clean F1",
@@ -561,5 +591,215 @@ export const researchKeyFindings = [
     description: "A lightweight character n-gram baseline outperforms massive pretrained transformers on clean in-domain text, demonstrating tokenization flaws in current LLMs.",
     icon: "ph:check-circle-bold",
     color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+    meaning: "score",
   },
 ];
+
+/**
+ * The numbers behind the key findings, per model, as reported in the paper
+ * (REPORT.md in ghanaian-langid-eval). The Findings sculptures and table are
+ * built from these, so they must match the report exactly.
+ */
+export const findingsFigures = {
+  source: "https://github.com/ellaboevans/ghanaian-langid-eval/blob/main/REPORT.md",
+  /** Error rate (%) on Twi tweets (Test C, n = 194) typed with ɛ and ɔ, and typed with plain e and o (66 of the 194). */
+  orthography: {
+    caption: "Error rate on Twi tweets",
+    withLetters: "Typed with ɛ ɔ",
+    plain: "Typed with e o",
+    models: [
+      { model: "GlotLID", withLetters: 2, plain: 42 },
+      { model: "Baseline", withLetters: 4, plain: 77 },
+      { model: "AfroLID", withLetters: 27, plain: 88 },
+    ],
+  },
+  /** GlotLID's recall (%) on Ghanaian Pidgin tweets, with and without the Nigerian markers dey, wey, abeg. Exploratory. */
+  pidgin: {
+    caption: "GlotLID recall on Ghanaian Pidgin tweets",
+    markers: ["dey", "wey", "abeg"],
+    withMarkers: { recall: 88, n: 50 },
+    withoutMarkers: { recall: 22, n: 114 },
+  },
+  /** AfroLID's most common label for Ghanaian Pidgin tweets: Wolof, 78 of 164. */
+  wolof: { caption: "AfroLID's label for Ghanaian Pidgin tweets", count: 78, of: 164, percent: 48 },
+};
+
+/* ------------------------------------------------------------------------- */
+/* Content that used to be written inline in the lab's components. Kept here  */
+/* so the classic page and the 3D panels read the same words.                 */
+/* ------------------------------------------------------------------------- */
+
+export interface OrthographyPreset {
+  label: string;
+  /** A short name, for the cards in the 3D lab. */
+  short: string;
+  tag: string;
+  text: string;
+  description: string;
+}
+
+export const orthographyPresets: OrthographyPreset[] = [
+  {
+    label: "Standard Asante Twi",
+    short: "Standard Twi",
+    tag: "Clean Standard",
+    text: "Ɛnkyɛ koraa na yɛbɛyɛ adwuma no yie ama obiara anya anigye.",
+    description: "Uses standard Ghanaian open vowels ɛ (U+025B) and ɔ (U+0254). Highly recognizable by baseline & GlotLID.",
+  },
+  {
+    label: "Informal Social Media Twi",
+    short: "Informal Twi",
+    tag: "ASCII Substituted",
+    text: "Enkye koraa na yebeye adwuma no yie ama obiara anya anigye.",
+    description: "All open vowels substituted with ASCII 'e' and 'o'. In research testing, error rates jump up to 88% in AfroLID.",
+  },
+  {
+    label: "Homoglyph / Lookalike Spoof",
+    short: "Lookalike spoof",
+    tag: "Unicode Confusables",
+    text: "Εnkyε koraa na yεbεyε adwuma no yie ama obiara anya anigye.",
+    description: "Contains Greek lowercase epsilon ε (U+03B5) and uppercase Epsilon Ε (U+0395). Subtly breaks subword tokenizers.",
+  },
+  {
+    label: "Fante Dialectal Variation",
+    short: "Fante",
+    tag: "Dialect Coda",
+    text: "Ɔbaatan pa no kɔr gua do ndɛ anapa kɔtɔɔ edziban maa ne mba.",
+    description: "Demonstrates Fante rhotic verb coda (-r in kɔr), affricate fronting (edziban), and distinct noun prefix.",
+  },
+  {
+    label: "Ghanaian Pidgin (Marker-less)",
+    short: "Pidgin",
+    tag: "Authentic Pidgin",
+    text: "I go catch you for that side soon, make we link up for night.",
+    description: "Lacks Nigerian-associated markers (dey, wey, abeg). Causes recall to plummet to 22% in pretrained LID models.",
+  },
+];
+
+export type LookalikeRole = "standard" | "ascii" | "homoglyph";
+
+export interface LookalikeLetter {
+  char: string;
+  codePoint: string;
+  name: string;
+  /** The writing system it belongs to, and where it is used. */
+  script: string;
+  role: LookalikeRole;
+}
+
+/** Letters that look the same from the front but are different code points. */
+export const lookalikeSets: { standard: string; letters: LookalikeLetter[] }[] = [
+  {
+    standard: "ɛ",
+    letters: [
+      { char: "ɛ", codePoint: "U+025B", name: "Latin small letter open e", script: "Latin · Akan", role: "standard" },
+      { char: "e", codePoint: "U+0065", name: "Latin small letter e", script: "Latin · ASCII", role: "ascii" },
+      { char: "ε", codePoint: "U+03B5", name: "Greek small letter epsilon", script: "Greek", role: "homoglyph" },
+    ],
+  },
+  {
+    standard: "ɔ",
+    letters: [
+      { char: "ɔ", codePoint: "U+0254", name: "Latin small letter open o", script: "Latin · Akan", role: "standard" },
+      { char: "o", codePoint: "U+006F", name: "Latin small letter o", script: "Latin · ASCII", role: "ascii" },
+      { char: "ᴐ", codePoint: "U+1D10", name: "Latin letter small capital open o", script: "Latin · phonetics", role: "homoglyph" },
+    ],
+  },
+  {
+    standard: "Ɛ",
+    letters: [
+      { char: "Ɛ", codePoint: "U+0190", name: "Latin capital letter open e", script: "Latin · Akan", role: "standard" },
+      { char: "E", codePoint: "U+0045", name: "Latin capital letter e", script: "Latin · ASCII", role: "ascii" },
+      { char: "Ε", codePoint: "U+0395", name: "Greek capital letter epsilon", script: "Greek", role: "homoglyph" },
+    ],
+  },
+];
+
+export const researchPaper = {
+  title: "Language Identification for Twi, Fante, Nzema and Ghanaian Pidgin: An Error Analysis",
+  kind: "Evaluation & error analysis report",
+  author: "Evans Elabo",
+  venue: "Independent computational linguistics study",
+  date: "October 2026",
+  links: [
+    { label: "Code & splits", href: "https://github.com/ellaboevans/ghanaian-langid-eval" },
+    { label: "Full report", href: "https://github.com/ellaboevans/ghanaian-langid-eval/blob/main/REPORT.md" },
+  ],
+  abstract: [
+    "This evaluation benchmarks off-the-shelf multilingual language identification systems (GlotLID v3, AfroLID 1.5) alongside a character n-gram linear SVM baseline across closely related Ghanaian varieties along the Akan dialect continuum: Twi (Asante and Akuapem), Fante, Nzema, and Ghanaian Pidgin.",
+    "While models perform well on clean formal datasets (macro-F1 > 0.96), empirical error analysis reveals acute vulnerabilities under realistic informal writing: informal ASCII spelling causes error rates to jump from 2%–27% up to 42%–88%, pretrained systems recognize Ghanaian Pidgin only when borrowing Nigerian markers, and AfroLID exhibits systematic fallback to Wolof for unplaced West African text.",
+  ],
+};
+
+/**
+ * A summary of the data statement (Bender & Friedman) in the research repo.
+ * Only settled facts are here; items still marked for confirmation there are left out.
+ */
+export const dataStatement = {
+  href: "https://github.com/ellaboevans/ghanaian-langid-eval/blob/main/DATA_STATEMENT.md",
+  purpose:
+    "Evaluate how well language-identification systems separate closely related Ghanaian language varieties, and where they confuse them. Systems: a character n-gram baseline (trained here), AfroLID and GlotLID (pretrained, not retrained).",
+  labels:
+    "twi, fante, nzema, pidgin and english. Asante and Akuapem Twi are scored as one class (neither model distinguishes them); the dialect is kept as metadata. Code-mixed tweets are a stress test, not a class. Neither pretrained model has a Ghanaian Pidgin label, so their Nigerian and Cameroon Pidgin labels are mapped to pidgin.",
+  sources: [
+    { name: "GhanaNLP Parallel Corpora (public Twi and Fante files: 4,322 and 3,500 rows)", usedFor: "Train, dev, Test A", licence: "CC BY-NC-SA 4.0" },
+    { name: "FLORES+ (Asante Twi, Akuapem Twi, English)", usedFor: "Dev, Test B", licence: "CC BY-SA 4.0" },
+    { name: "AsanteTwiSenti tweets (Twi, Pidgin, code-mixed)", usedFor: "Train, dev, Test C, stress", licence: "CC BY 4.0" },
+    { name: "126 Nzema sentences written by the author, a native speaker", usedFor: "Train, dev, Test D", licence: "Author's own work" },
+    { name: "UDHR in Nzema (71 sentences)", usedFor: "Test D only", licence: "UN text; terms of this translation unchecked" },
+  ],
+  excluded:
+    "The Biblica Open Nzema Bible (its AI/ML policy requires a licence for any machine-learning use) and the JW.org Nzema text (its terms forbid scraping and redistribution). No data except the author's Nzema sentences is redistributed.",
+  testSets: [
+    { id: "A", contents: "Clean in-domain: Twi 430, Fante 350, English 669" },
+    { id: "B", contents: "FLORES+ devtest: Asante Twi 1,012, Akuapem Twi 1,009, English 1,012" },
+    { id: "C", contents: "Hand-checked tweets: Twi 194, Pidgin 164 (103 under a strict definition), English 3" },
+    { id: "D", contents: "Nzema: 47 own sentences plus 71 UDHR sentences" },
+    { id: "Stress", contents: "Code-mixed tweets, no gold label: 1,924" },
+  ],
+  annotation:
+    "Test C covers 375 tweets. 186 were judged by the author alone; 189 were first labelled with AI assistance, then the author re-labelled a random sample of 94 blind to the AI's answer and re-judged every tweet the AI flagged. On the AI's accepted Pidgin tweets the author agreed 49 of 50 (98%). There is one human annotator, so no human-human agreement figure.",
+  limitations: [
+    "No out-of-domain Fante test set.",
+    "Nzema test data is small (118 sentences) and written by one speaker; the baseline sees only 63 own training sentences, a few-shot condition.",
+    "Pidgin labels in Test C are partly AI-assisted and judged by one annotator; the Pidgin training tweets are unchecked.",
+    "Clean parallel text is easier than social-media text, so Test A and B scores look higher than Test C.",
+  ],
+  splits:
+    "Fixed seed, deduplicated before splitting, grouped by English source for parallel text, and frozen before any model was run on a test set.",
+};
+
+/** `short` is the title carved over each doorway in the 3D lab's Horizon bay. */
+export const doctoralInquiries = [
+  {
+    short: "Tone & prosody",
+    title: "Tone & Prosody in Speech Representations",
+    description:
+      "Investigating whether self-supervised acoustic models (w2v-BERT, MMS, Whisper) adequately capture distinctive tone contrasts in Akan terraced-level tone systems, and how tonal representation affects downstream low-resource ASR and translation.",
+  },
+  {
+    short: "Byte-level modeling",
+    title: "Byte-Level Modeling for Non-Standardized Orthographies",
+    description:
+      "Subword tokenizers (BPE, WordPiece) break catastrophically when native speakers drop diacritics or substitute Latin lookalikes. Exploring token-free, byte-level architectures (Mamba, ByT5) to build resilient West African NLP.",
+  },
+  {
+    short: "Dialect continua",
+    title: "Dialect Continua & Mutual Intelligibility Metrics",
+    description:
+      "Moving beyond discrete ISO 639-3 language tags. Developing continuous distance embeddings that map dialectal gradience along the Akan continuum (Asante, Akuapem, Fante, Wasa, Nzema, Sehwi).",
+  },
+  {
+    short: "Code-switching",
+    title: "Intra-Sentential Code-Switching & Pidgin Syntax",
+    description:
+      "Modeling fluid grammatical alternation in West African urban contact varieties, distinguishing Ghanaian Pidgin loanword insertion from structural substrate borrowing.",
+  },
+];
+
+export const labContact = {
+  heading: "Interested in academic collaboration?",
+  body: "I am always eager to discuss corpus construction, linguistic fieldwork, or prospective doctoral advising.",
+  href: "/contact",
+  label: "Get in touch",
+};

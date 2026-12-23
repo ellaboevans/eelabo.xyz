@@ -1,124 +1,101 @@
 "use client";
 
-import { useState } from "react";
-import { Icon } from "@iconify/react";
-import { dialectContinuumData, DialectItem } from "@/lib/constants/lab-data";
+import { dialectContinuumData } from "@/lib/constants/lab-data";
+import { usePanelBridge } from "../_lib/panel-bridge";
+import { conceptShown, lexiconCategories, lexiconColumns } from "../_lib/lexicon";
+import { Panel, ChoiceGroup, Note, langText } from "./ui";
 
-type CategoryFilter = "all" | "greetings" | "nouns" | "verbs" | "grammar";
-
+/**
+ * Station 5: concepts by variety, with the sound change behind each row. The
+ * category and the chosen concept are shared with the 3D tile wall through
+ * usePanelBridge("lexicon"): filter here and the other rows sink into the wall;
+ * choose a row here or click a tile there and the row slides forward.
+ */
 export default function DialectComparator() {
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
-  const [selectedItem, setSelectedItem] = useState<DialectItem | null>(null);
+  const [bridge, setBridge] = usePanelBridge("lexicon");
+  const { category, selected } = bridge;
 
-  const categories: { label: string; value: CategoryFilter }[] = [
-    { label: "All Items", value: "all" },
-    { label: "Verbs", value: "verbs" },
-    { label: "Nouns", value: "nouns" },
-    { label: "Grammar & Aspect", value: "grammar" },
-    { label: "Greetings", value: "greetings" },
-  ];
-
-  const filteredItems =
-    activeCategory === "all"
-      ? dialectContinuumData
-      : dialectContinuumData.filter((item) => item.category === activeCategory);
+  const items = dialectContinuumData.filter((i) => conceptShown(i, category));
+  const selectedItem = dialectContinuumData.find((i) => i.english === selected);
 
   return (
-    <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/40 dark:bg-stone-900/40 backdrop-blur-xs p-6 overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-stone-200 dark:border-stone-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
-              <Icon icon="ph:git-merge-bold" className="w-4 h-4" />
-            </span>
-            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              Akan Dialect Continuum & Lexical Matrix
-            </h3>
-          </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-            Tracking phonological shifts, rhotic codas, and grammatical divergence from Central Akan to Nzema and Pidgin.
-          </p>
-        </div>
+    <Panel>
+      <ChoiceGroup
+        label="Show concepts"
+        options={lexiconCategories}
+        value={category}
+        onChange={(next) => {
+          // A chosen concept outside the new category is let go, as its row sinks back.
+          const keep = selectedItem && conceptShown(selectedItem, next);
+          setBridge({ category: next, selected: keep ? selected : null });
+        }}
+      />
 
-        {/* Category Pills */}
-        <div className="flex flex-wrap gap-1.5">
-          {categories.map((cat) => (
-            <button
-              key={cat.value}
-              type="button"
-              onClick={() => setActiveCategory(cat.value)}
-              className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
-                activeCategory === cat.value
-                  ? "bg-amber-500 text-white font-semibold"
-                  : "bg-stone-100 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Responsive Table */}
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full text-left text-xs">
+      <div
+        role="region"
+        aria-label="Concepts by variety, scrolls sideways"
+        tabIndex={0}
+        className="overflow-x-auto -mx-px"
+      >
+        <table className="w-full min-w-[520px] border-collapse text-left text-[13px]">
+          <caption className="sr-only">
+            Each concept in five varieties: Asante Twi, Akuapem Twi, Fante, Nzema and Ghanaian Pidgin
+          </caption>
           <thead>
-            <tr className="border-b border-stone-200 dark:border-stone-800 text-stone-500 dark:text-stone-400 font-semibold uppercase tracking-wider">
-              <th className="py-2.5 px-3">English Concept</th>
-              <th className="py-2.5 px-3 text-amber-500">Asante Twi</th>
-              <th className="py-2.5 px-3">Akuapem Twi</th>
-              <th className="py-2.5 px-3 text-purple-400">Fante</th>
-              <th className="py-2.5 px-3 text-emerald-400">Nzema</th>
-              <th className="py-2.5 px-3 text-cyan-400">Ghanaian Pidgin</th>
+            <tr className="border-b border-(--hairline)">
+              <th scope="col" className="py-2 pr-3 font-medium text-(--muted)">
+                Concept
+              </th>
+              {lexiconColumns.map((c) => (
+                <th key={c.key} scope="col" className="py-2 px-2 font-medium text-(--muted)">
+                  <abbr title={c.name} className="no-underline">
+                    {c.short}
+                  </abbr>
+                </th>
+              ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100 dark:divide-stone-800/60">
-            {filteredItems.map((item) => (
-              <tr
-                key={item.english}
-                onClick={() => setSelectedItem(item)}
-                className="hover:bg-amber-500/5 transition-colors cursor-pointer group"
-              >
-                <td className="py-3 px-3 font-semibold text-stone-800 dark:text-stone-200 group-hover:text-amber-500 transition-colors">
-                  {item.english}
-                </td>
-                <td className="py-3 px-3 font-mono text-stone-700 dark:text-stone-300">
-                  {item.asanteTwi}
-                </td>
-                <td className="py-3 px-3 font-mono text-stone-600 dark:text-stone-400">
-                  {item.akuapemTwi}
-                </td>
-                <td className="py-3 px-3 font-mono text-stone-700 dark:text-stone-300">
-                  {item.fante}
-                </td>
-                <td className="py-3 px-3 font-mono text-emerald-300 dark:text-emerald-400">
-                  {item.nzema}
-                </td>
-                <td className="py-3 px-3 font-mono text-cyan-300 dark:text-cyan-400">
-                  {item.pidgin}
-                </td>
-              </tr>
-            ))}
+          <tbody>
+            {items.map((item) => {
+              const isSelected = item.english === selected;
+              return (
+                <tr
+                  key={item.english}
+                  className={`border-b border-(--hairline) align-top transition-colors ${isSelected ? "bg-(--hairline)/40" : ""}`}
+                >
+                  <th scope="row" className="py-2.5 pr-3 font-normal">
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setBridge({ selected: isSelected ? null : item.english })}
+                      className={`hit text-left cursor-pointer underline underline-offset-[3px] transition-colors ${
+                        isSelected
+                          ? "text-(--foreground) decoration-(--foreground) font-medium"
+                          : "text-(--foreground) decoration-(--link-line) hover:decoration-(--foreground)"
+                      }`}
+                    >
+                      {item.english}
+                    </button>
+                  </th>
+                  {lexiconColumns.map((c) => (
+                    <td key={c.key} lang={c.lang} className={`py-2.5 px-2 text-(--foreground) ${langText}`}>
+                      {item[c.key]}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
 
-      {/* Phonological / Morphological Note Display */}
-      {selectedItem?.phonologicalNote ? (
-        <div className="mt-4 p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 text-xs text-stone-700 dark:text-stone-300 flex items-start gap-2">
-          <Icon icon="ph:waveform-bold" className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-          <div>
-            <span className="font-semibold text-amber-500">
-              Linguistic Note on &quot;{selectedItem.english}&quot;:
-            </span>{" "}
-            {selectedItem.phonologicalNote}
-          </div>
-        </div>
-      ) : (
-        <div className="mt-4 text-[11px] text-stone-400 dark:text-stone-500 italic text-center">
-          Click any row above to view detailed phonological and morphosyntactic shift notes.
-        </div>
-      )}
-    </div>
+      <div aria-live="polite">
+        {selectedItem?.phonologicalNote ? (
+          <Note label={`${selectedItem.english}.`}>{selectedItem.phonologicalNote}</Note>
+        ) : (
+          <p className="m-0 text-[13px] text-(--muted)">Choose a concept to read the sound change behind it.</p>
+        )}
+      </div>
+    </Panel>
   );
 }
