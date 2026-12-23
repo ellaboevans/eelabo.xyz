@@ -610,8 +610,10 @@ code {
   display: inline-flex;
   align-items: flex-start;
   gap: 8px;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.signature-replay {
+  cursor: pointer;
 }
 .signature {
   display: block;
@@ -682,6 +684,15 @@ code {
     stroke-dashoffset: 0;
     opacity: 1;
   }
+}
+/* Already signed this visit (another page): shown written, no replay. */
+.signature-still .signature path {
+  animation: none;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+.signature-still .signature-flag {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .signature path {

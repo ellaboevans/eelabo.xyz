@@ -29,6 +29,11 @@ const nextConfig = {
     dirs: ["src"],
   },
   reactStrictMode: false,
+  // Post share images are drawn on request and read these files from disk
+  // (src/lib/og/share-card.tsx and the post's front matter): ship them with it.
+  outputFileTracingIncludes: {
+    "/blog/[slug]/opengraph-image": ["./src/lib/og/assets/**", "./src/contents/**"],
+  },
   experimental: {
     optimizePackageImports: ["@iconify/react"],
   },
