@@ -101,7 +101,7 @@ export default function GitHubHovercard({
         className="gh-hc-card"
         data-open={open || undefined}
         data-side={place.side}
-        style={{ left: place.x }}
+        style={open ? { left: place.x, right: "auto" } : undefined}
       >
         <span className="gh-hc-top">
           <Image className="gh-hc-avatar" src={profile.avatarUrl} alt="" width={56} height={56} />

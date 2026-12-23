@@ -462,7 +462,9 @@ code {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: absolute;
   z-index: 20;
-  width: 320px;
+  /* Closed, it hangs from the link's right edge; open, it's placed by measure(). */
+  right: 0;
+  width: min(320px, calc(100vw - 24px));
   display: flex;
   flex-direction: column;
   gap: 14px;
