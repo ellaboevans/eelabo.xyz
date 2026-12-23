@@ -305,6 +305,32 @@ export const projects: Project[] = [
     role: "Creator",
     year: "2024",
   },
+  {
+    title: "CHEESA, KNUST",
+    name: "CHEESA",
+    summary: "Website for KNUST's Chemical Engineering Students' Association.",
+    description:
+      "The website of the Chemical Engineering Students' Association at Kwame Nkrumah University of Science and Technology, built with two fellow students.",
+    longDescription:
+      "Built as a team of three students while at KNUST: the association's home on the web. It introduces the department and the association, profiles the lecturers, keeps each year's executives, and lists upcoming and past events with a photo gallery. The association updates events, people and photos itself through Sanity, without touching code. A separate E-Library collects books, articles and software for each course.",
+    link: "https://cheesa.vercel.app",
+    metric: "University Association",
+    image: "/images/projects/cheesa.webp",
+    stack: [
+      { label: "React", icon: "logos:react" },
+      { label: "Vite", icon: "logos:vitejs" },
+      { label: "Sanity", icon: "logos:sanity" },
+    ],
+    colors: "bg-blue-900/10 text-blue-400 border border-blue-500/20",
+    tag: ["production", "frontend"],
+    highlights: [
+      "Events, lecturers, executives and gallery managed in Sanity",
+      "Upcoming and past events with a photo gallery for each",
+      "Light and dark themes, and a separate E-Library for course materials",
+    ],
+    role: "Co-developer (team of three)",
+    year: "2023",
+  },
 ];
 
 export const tools = [
