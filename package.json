@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:lab": "NEXT_PUBLIC_LAB_PROBE=1 next build && playwright test"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.3",
@@ -16,6 +17,11 @@
     "@mdx-js/loader": "^3.1.0",
     "@mdx-js/react": "^3.1.0",
     "@next/mdx": "^15.3.0",
+    "@pmndrs/pointer-events": "~6.6.32",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/uikit": "^1.0.78",
+    "@react-three/xr": "^6.6.32",
     "@uiw/react-codemirror": "^4.23.10",
     "@vercel/analytics": "^2.0.1",
     "bright": "^1.0.0",
@@ -31,19 +37,41 @@
     "remark-frontmatter": "^5.0.0",
     "remark-mdx-frontmatter": "^5.1.0",
     "schema-dts": "^1.1.5",
-    "sharp": "^0.34.1"
+    "sharp": "^0.34.1",
+    "three": "^0.182.0",
+    "troika-three-text": "^0.52.5",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@iwer/devui": "^1.1.2",
     "@next/eslint-plugin-next": "15.2.4",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.16",
     "@types/mdx": "^2.0.13",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.182.0",
     "eslint": "^9.22.0",
     "eslint-config-next": "15.2.4",
+    "iwer": "^2.9.2",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@iwer/devui": {
+      "three": "$three"
+    },
+    "@iwer/sem": {
+      "three": "$three"
+    }
+  },
+  "pnpm": {
+    "overrides": {
+      "@iwer/devui>three": "$three",
+      "@iwer/sem>three": "$three"
+    }
   }
 }

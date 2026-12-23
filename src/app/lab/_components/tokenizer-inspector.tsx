@@ -1,242 +1,294 @@
 "use client";
 
-import { useState } from "react";
-import { Icon } from "@iconify/react";
-import { motion, AnimatePresence } from "framer-motion";
-import { tokenTaxSamples, TokenTaxSample } from "@/lib/constants/lab-data";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { tokenTaxSamples } from "@/lib/constants/lab-data";
+import { useBridgeStore, usePanelBridge, type BridgeSchema } from "../_lib/panel-bridge";
+import { blockText, describeToken, tokenModels, tokenRows, tokenTip, type TokenBlock, type TokenModel } from "../_lib/tokens";
+import { usePanelPlace } from "./panel-place";
+import { Panel, Block, ChoiceGroup, Meta, Note, langText, meaningText, type Meaning } from "./ui";
 
-type ModelKey = "gpt4o" | "llama3" | "byt5";
+/** How much longer than English a token count is, and what that means. */
+function inflationMeaning(ratio: number): Meaning {
+  if (ratio <= 1.25) return "ok";
+  if (ratio <= 2) return "warning";
+  return "error";
+}
 
-export default function TokenizerInspector() {
-  const [selectedSampleId, setSelectedSampleId] = useState<string>("tax-twi-standard");
-  const [selectedModel, setSelectedModel] = useState<ModelKey>("gpt4o");
-  const [hoveredToken, setHoveredToken] = useState<string | null>(null);
+type Focus = BridgeSchema["token-tax"]["focus"];
+type Row = "english" | "akan";
 
-  const activeSample: TokenTaxSample =
-    tokenTaxSamples.find((s) => s.id === selectedSampleId) || tokenTaxSamples[0];
+const blockBase = `inline-flex items-center px-1.5 py-0.5 rounded-[3px] border text-[12px] leading-[1.35] whitespace-pre cursor-default ${langText}`;
 
-  const models: { key: ModelKey; label: string; arch: string; icon: string }[] = [
-    { key: "gpt4o", label: "OpenAI GPT-4o", arch: "o200k_base (BPE)", icon: "logos:openai-icon" },
-    { key: "llama3", label: "Meta LLaMA 3", arch: "Tiktoken 128k (BPE)", icon: "logos:meta-icon" },
-    { key: "byt5", label: "ByT5 / Mamba", arch: "Token-Free (Raw UTF-8 Bytes)", icon: "ph:cpu-bold" },
-  ];
+/**
+ * One row's tokens as a list box: Tab reaches it once; the arrow keys, Home and
+ * End move through its tokens. Pointing at or focusing a token lifts its block
+ * on the 3D table; on the classic page a tooltip shows its text and byte count.
+ */
+function TokenList({
+  row,
+  name,
+  blocks,
+  focus,
+  setFocus,
+}: {
+  row: Row;
+  name: string;
+  blocks: TokenBlock[];
+  focus: Focus;
+  setFocus: (focus: Focus) => void;
+}) {
+  const place = usePanelPlace();
+  const [active, setActive] = useState(0);
+  const options = useRef<(HTMLLIElement | null)[]>([]);
+  const list = useRef<HTMLUListElement>(null);
+  const domFocused = useRef<number | null>(null);
+  const focusedHere = focus && focus.row === row ? focus.index : null;
 
-  // Helper to get active tokens list
-  const getActiveTokens = (): string[] => {
-    if (selectedModel === "gpt4o") return activeSample.gpt4o.tokens;
-    if (selectedModel === "llama3") return activeSample.llama3.tokens;
-    // For byte level: show byte representation
-    return activeSample.inputText.split("").map((ch) => {
-      const code = ch.charCodeAt(0);
-      return code > 127 ? `\\x${code.toString(16)}` : ch;
-    });
+  // A new sentence or tokenizer: start again at the first token.
+  const identity = blocks.map((b) => b.text).join("\u0000");
+  useEffect(() => setActive(0), [identity]);
+
+  const move = (index: number) => {
+    const i = Math.max(0, Math.min(blocks.length - 1, index));
+    setActive(i);
+    options.current[i]?.focus();
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    const keys: Record<string, number> = {
+      ArrowRight: active + 1,
+      ArrowDown: active + 1,
+      ArrowLeft: active - 1,
+      ArrowUp: active - 1,
+      Home: 0,
+      End: blocks.length - 1,
+    };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    move(keys[e.key]);
   };
 
-  const activeTokens = getActiveTokens();
-  const tokenCount = activeTokens.length;
-  const englishTokensCount = activeSample.englishTokens.length;
-  const inflationRatio =
-    selectedModel === "byt5"
-      ? (activeSample.byteLevel.bytesCount / englishTokensCount).toFixed(1)
-      : selectedModel === "gpt4o"
-        ? activeSample.gpt4o.inflation.toFixed(1)
-        : activeSample.llama3.inflation.toFixed(1);
+  // The tooltip on the classic page, above the token. In 3D it is drawn at the lifted block instead.
+  const tipFor = place === "classic" && focusedHere !== null ? blocks[focusedHere] : null;
+  const tipEl = focusedHere !== null ? options.current[focusedHere] : null;
 
   return (
-    <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/40 dark:bg-stone-900/40 backdrop-blur-xs p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-stone-200 dark:border-stone-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-rose-500/10 text-rose-500">
-              <Icon icon="ph:scissors-bold" className="w-4 h-4" />
-            </span>
-            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              The LLM &ldquo;Token Tax&rdquo; & Byte Fragmentation X-Ray
-            </h3>
-          </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-            Visualizing why modern subword tokenizers (BPE) unfairly penalize West African languages with severe byte fragmentation, inflated latency, and elevated API costs.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 font-semibold">
-            Token Inflation: {inflationRatio}x
-          </span>
-        </div>
-      </div>
-
-      {/* Preset Selector */}
-      <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-          Evaluation Sentences & Language Varieties:
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {tokenTaxSamples.map((sample) => {
-            const isSelected = sample.id === selectedSampleId;
-            return (
-              <button
-                key={sample.id}
-                type="button"
-                onClick={() => setSelectedSampleId(sample.id)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-rose-500/10 border-rose-500 text-stone-900 dark:text-stone-100 ring-1 ring-rose-500/30"
-                    : "bg-stone-50/70 dark:bg-stone-950/40 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-stone-300"
-                }`}
-              >
-                <div className="text-[13px] font-semibold truncate">{sample.title}</div>
-                <div className="text-xs text-stone-600 mt-0.5 truncate">{sample.language}</div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Model Architecture Toggle */}
-      <div className="flex flex-wrap items-center gap-2 pt-2">
-        <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 mr-1">
-          Tokenizer Architecture:
-        </span>
-        {models.map((m) => {
-          const isActive = selectedModel === m.key;
+    <div className="relative">
+      <ul
+        ref={list}
+        role="listbox"
+        aria-label={`${name}, ${blocks.length}`}
+        aria-orientation="horizontal"
+        className="m-0 p-0 list-none flex flex-wrap gap-1"
+        onKeyDown={onKeyDown}
+        onBlur={(e) => {
+          if (list.current?.contains(e.relatedTarget as Node | null)) return;
+          domFocused.current = null;
+          const now = useBridgeStore.getState().state["token-tax"].focus;
+          if (now?.row === row && now.from === "panel") setFocus(null);
+        }}
+        onMouseLeave={() => {
+          // Back to the focused token, if any; otherwise nothing is pointed at.
+          if (domFocused.current !== null) setFocus({ row, index: domFocused.current, from: "panel" });
+          else {
+            const now = useBridgeStore.getState().state["token-tax"].focus;
+            if (now?.row === row && now.from === "panel") setFocus(null);
+          }
+        }}
+      >
+        {blocks.map((b, i) => {
+          const lifted = focusedHere === i;
           return (
-            <button
-              key={m.key}
-              type="button"
-              onClick={() => setSelectedModel(m.key)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                isActive
-                  ? "bg-stone-900 dark:bg-stone-100 text-stone-100 dark:text-stone-900 shadow-xs"
-                  : "bg-stone-100 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100"
-              }`}
+            <li
+              key={i}
+              ref={(el) => {
+                options.current[i] = el;
+              }}
+              role="option"
+              aria-selected={lifted}
+              aria-label={describeToken(b)}
+              tabIndex={i === active ? 0 : -1}
+              onFocus={() => {
+                domFocused.current = i;
+                setActive(i);
+                setFocus({ row, index: i, from: "panel" });
+              }}
+              onMouseEnter={() => setFocus({ row, index: i, from: "panel" })}
+              className={`${blockBase} ${
+                b.kind === "fragment"
+                  ? "border-(--error) text-(--error) bg-white"
+                  : b.group
+                    ? "border-(--hairline) text-(--muted) bg-white"
+                    : "border-(--hairline) text-(--foreground) bg-white"
+              } ${lifted ? "outline-2 outline-(--foreground) outline-offset-1 -translate-y-0.5" : ""}`}
             >
-              <Icon icon={m.icon} className="w-3.5 h-3.5" />
-              <span>{m.label}</span>
-              <span className="text-[10px] opacity-70 font-mono">({m.arch.split(" ")[0]})</span>
-            </button>
+              {blockText(b)}
+            </li>
           );
         })}
-      </div>
-
-      {/* Interactive Token Inspection Canvas */}
-      <div className="p-5 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 space-y-4">
-        {/* Input Sentence */}
-        <div>
-          <div className="flex items-center justify-between text-xs text-stone-500 mb-1.5">
-            <span className="font-semibold text-stone-700 dark:text-stone-300">
-              Input Sentence ({activeSample.language})
-            </span>
-            <span className="font-mono text-[11px]">
-              {tokenCount} Tokens • {activeSample.inputText.length} Characters
-            </span>
-          </div>
-          <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 font-serif text-base sm:text-lg text-stone-900 dark:text-stone-100">
-            &ldquo;{activeSample.inputText}&rdquo;
-          </div>
+      </ul>
+      {tipFor && tipEl && (
+        <div
+          aria-hidden="true"
+          className="lab-token-tip"
+          style={{ left: tipEl.offsetLeft + tipEl.offsetWidth / 2, top: tipEl.offsetTop }}
+        >
+          <span className={langText}>{tokenTip(tipFor)}</span>
         </div>
-
-        {/* Color-Coded Token Chips */}
-        <div>
-          <div className="text-xs font-semibold text-stone-600 dark:text-stone-400 mb-2 flex items-center justify-between">
-            <span>
-              Tokenized Subword Chunks (Hover token to inspect):
-            </span>
-            <span className="text-[11px] text-amber-500 font-normal">
-              Highlighted items denote split UTF-8 bytes or fragmented affixes
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 p-3.5 rounded-xl bg-stone-100/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 min-h-16">
-            <AnimatePresence>
-              {activeTokens.map((tok, idx) => {
-                const isMultibyte =
-                  tok.startsWith("\\x") ||
-                  tok === "\xc9" ||
-                  tok === "\x9b" ||
-                  tok === "\x94" ||
-                  tok === "ɛ" ||
-                  tok === "ɔ";
-                const isHovered = hoveredToken === `${idx}-${tok}`;
-
-                return (
-                  <motion.span
-                    key={`${idx}-${tok}`}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    transition={{ duration: 0.1, delay: idx * 0.01 }}
-                    onMouseEnter={() => setHoveredToken(`${idx}-${tok}`)}
-                    onMouseLeave={() => setHoveredToken(null)}
-                    className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-mono transition-all cursor-pointer select-none ${
-                      isMultibyte
-                        ? "bg-rose-500/20 text-rose-500 dark:text-rose-400 border border-rose-500/40 ring-1 ring-rose-500/20"
-                        : "bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-700 hover:border-amber-500"
-                    } ${isHovered ? "scale-110 shadow-md" : ""}`}
-                  >
-                    {tok}
-                  </motion.span>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* English Benchmark Comparison Bar */}
-        <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-900/40 space-y-2">
-          <div className="flex items-center justify-between text-xs font-medium text-stone-600 dark:text-stone-400">
-            <span>English Translation Reference:</span>
-            <span className="font-mono text-stone-800 dark:text-stone-200 font-bold">
-              {englishTokensCount} Tokens in English vs. {tokenCount} Tokens in {activeSample.language.split(" ")[0]}
-            </span>
-          </div>
-
-          <div className="text-xs text-stone-700 dark:text-stone-300 italic">
-            &ldquo;{activeSample.englishTranslation}&rdquo;
-          </div>
-
-          {/* Visual Bar Comparison */}
-          <div className="space-y-1.5 pt-1">
-            <div className="flex items-center gap-2 text-[11px] font-mono">
-              <span className="w-16 shrink-0 text-stone-500">English:</span>
-              <div className="w-full bg-stone-200 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-                <div
-                  className="bg-emerald-500 h-full rounded-full transition-all"
-                  style={{ width: `${Math.min(100, (englishTokensCount / Math.max(englishTokensCount, tokenCount)) * 100)}%` }}
-                />
-              </div>
-              <span className="w-10 text-right text-emerald-500 font-bold">{englishTokensCount}</span>
-            </div>
-
-            <div className="flex items-center gap-2 text-[11px] font-mono">
-              <span className="w-16 shrink-0 text-stone-500">Target:</span>
-              <div className="w-full bg-stone-200 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-                <div
-                  className="bg-rose-500 h-full rounded-full transition-all"
-                  style={{ width: "100%" }}
-                />
-              </div>
-              <span className="w-10 text-right text-rose-500 font-bold">{tokenCount}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Linguistic Explanatory Verdict */}
-        <div className="p-3.5 rounded-xl border border-amber-500/20 bg-amber-500/5 text-xs text-stone-700 dark:text-stone-300 space-y-1">
-          <div className="font-bold text-amber-500 flex items-center gap-1.5">
-            <Icon icon="ph:lightbulb-filament-bold" className="w-4 h-4" />
-            <span>Tokenizer Impact Analysis:</span>
-          </div>
-          <p className="leading-relaxed">
-            {selectedModel === "gpt4o"
-              ? activeSample.gpt4o.explanation
-              : selectedModel === "llama3"
-                ? activeSample.llama3.explanation
-                : activeSample.byteLevel.benefit}
-          </p>
-        </div>
-      </div>
+      )}
     </div>
+  );
+}
+
+/**
+ * Station 3: the same sentence cut into tokens, English against the chosen
+ * tokenizer. The sentence, the tokenizer and the token pointed at are shared
+ * with the 3D table (usePanelBridge "token-tax").
+ */
+export default function TokenizerInspector() {
+  const [bridge, setBridge] = usePanelBridge("token-tax");
+  const sample = tokenTaxSamples.find((s) => s.id === bridge.sentence) ?? tokenTaxSamples[0];
+  const model = tokenModels.find((m) => m.id === bridge.model) ?? tokenModels[0];
+  const rows = tokenRows(sample, model.id);
+  const setFocus = (focus: Focus) => setBridge({ focus });
+
+  // Leaving the station: nothing stays lifted.
+  useEffect(
+    () => () => {
+      const store = useBridgeStore.getState();
+      if (store.state["token-tax"].focus?.from === "panel") store.patch("token-tax", { focus: null });
+    },
+    [],
+  );
+
+  const fragments = rows.akan.filter((b) => b.kind === "fragment").length;
+  const longLetters = rows.akan.filter((b) => b.group && b.group.part === 0).length;
+  const explanation =
+    model.id === "gpt4o" ? sample.gpt4o.explanation : model.id === "llama3" ? sample.llama3.explanation : sample.byteLevel.benefit;
+  const lang = sample.category === "nzema" ? "nzi" : sample.category === "pidgin" ? "gpe" : "tw";
+
+  return (
+    <Panel>
+      <Block title="Sentence">
+        <ChoiceGroup
+          label="Sentence to tokenize"
+          options={tokenTaxSamples.map((s) => ({ value: s.id, label: s.language }))}
+          value={sample.id}
+          onChange={(sentence) => setBridge({ sentence, focus: null })}
+        />
+        <div className="flex flex-col gap-1 mt-1">
+          <p className="m-0 text-[13px] text-(--muted)">{sample.title}</p>
+          <p className={`m-0 text-[15px] text-(--foreground) ${langText}`} lang={lang}>
+            {sample.inputText}
+          </p>
+          <p className="m-0 text-[13px]">&ldquo;{sample.englishTranslation}&rdquo;</p>
+        </div>
+      </Block>
+
+      <Block title="Tokenizer">
+        <ChoiceGroup<TokenModel>
+          label="Tokenizer for the sentence"
+          options={tokenModels.map((m) => ({ value: m.id, label: m.name }))}
+          value={model.id}
+          onChange={(id) => setBridge({ model: id, focus: null })}
+        />
+        <p className="m-0 text-[13px] text-(--muted)">{model.detail}</p>
+      </Block>
+
+      <Block title="Tokens">
+        <p className="m-0 text-[13px]">
+          One block is one token. A token costs the same compute and API money whatever it holds, so a longer row is a
+          higher bill for the same meaning. Point at a token, or move through a row with the arrow keys, to see it.
+        </p>
+        <div className="flex flex-col gap-1.5">
+          <p className="m-0 flex justify-between items-baseline gap-3 flex-wrap">
+            <span>
+              <span className="font-medium text-(--foreground)">English</span> <Meta>the translation, for reference</Meta>
+            </span>
+            <Meta>{rows.english.length} tokens · 1.0×</Meta>
+          </p>
+          <TokenList row="english" name="English tokens" blocks={rows.english} focus={bridge.focus} setFocus={setFocus} />
+        </div>
+        <div className="flex flex-col gap-1.5 pt-3 border-t border-(--hairline)">
+          <p className="m-0 flex justify-between items-baseline gap-3 flex-wrap">
+            <span>
+              <span className="font-medium text-(--foreground)">{model.name}</span> <Meta>{sample.language}</Meta>
+            </span>
+            <span className="font-mono text-[12px] text-(--muted)">
+              {rows.akan.length} {rows.unit} ·{" "}
+              <span className={model.id === "bytes" ? undefined : meaningText[inflationMeaning(rows.ratio)]}>
+                {rows.ratio.toFixed(1)}× English
+              </span>
+            </span>
+          </p>
+          <TokenList
+            row="akan"
+            name={`${model.name} ${rows.unit}`}
+            blocks={rows.akan}
+            focus={bridge.focus}
+            setFocus={setFocus}
+          />
+          {fragments > 0 && (
+            <p className="m-0 text-[13px] text-(--error)">
+              {fragments} {fragments === 1 ? "token is" : "tokens are"} part of a split letter, outlined in red
+            </p>
+          )}
+          {longLetters > 0 && (
+            <p className="m-0 text-[13px] text-(--muted)">
+              {longLetters} {longLetters === 1 ? "letter takes" : "letters take"} two bytes, shown grey; on the table each
+              is one block cut into slices.
+            </p>
+          )}
+          <p className="m-0 text-[13px]">{explanation}</p>
+        </div>
+      </Block>
+
+      <Block title="Every tokenizer, this sentence">
+        <table className="w-full border-collapse text-[13px]">
+          <caption className="sr-only">Blocks for this sentence with each tokenizer, against English</caption>
+          <thead>
+            <tr className="border-b border-(--hairline) text-left">
+              <th scope="col" className="py-1.5 font-medium text-(--muted)">
+                Tokenizer
+              </th>
+              <th scope="col" className="py-1.5 font-medium text-(--muted) text-right">
+                Blocks
+              </th>
+              <th scope="col" className="py-1.5 font-medium text-(--muted) text-right">
+                × English
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {tokenModels.map((m) => {
+              const r = tokenRows(sample, m.id);
+              return (
+                <tr key={m.id} className="border-b border-(--hairline)">
+                  <th
+                    scope="row"
+                    className={`py-1.5 text-left font-normal ${m.id === model.id ? "text-(--foreground) font-medium" : ""}`}
+                  >
+                    {m.name}
+                  </th>
+                  <td className="py-1.5 text-right font-mono text-[12px]">
+                    {r.akan.length} {r.unit}
+                  </td>
+                  <td
+                    className={`py-1.5 text-right font-mono text-[12px] ${m.id === "bytes" ? "" : meaningText[inflationMeaning(r.ratio)]}`}
+                  >
+                    {r.ratio.toFixed(1)}×
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Block>
+
+      <Note label="How the ratio is worked out.">
+        Blocks in the row divided by tokens in the English translation of the same sentence. Green is close to English
+        (up to 1.25×), orange up to 2×, red beyond. Bytes aren’t coloured: a byte model reads every language in bytes,
+        so its rows are long by design.
+      </Note>
+    </Panel>
   );
 }

@@ -1,123 +1,179 @@
 "use client";
 
-import { useState } from "react";
-import { Icon } from "@iconify/react";
-import { corpusSamples, CorpusSample } from "@/lib/constants/lab-data";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { corpusSamples } from "@/lib/constants/lab-data";
+import { usePanelBridge } from "../_lib/panel-bridge";
+import { corpusMatches, corpusVarieties, registerNames, varietyLang, varietyNames, type VarietyFilter } from "../_lib/corpus";
+import { usePanelPlace } from "./panel-place";
+import { ChoiceGroup, Meta, langText, revealOnFocus } from "./ui";
 
+const filterOptions: { value: VarietyFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  ...corpusVarieties.map((v) => ({ value: v, label: varietyNames[v] })),
+];
+
+/** Wraps each case-insensitive match of `query` in <mark>. */
+function highlight(text: string, query: string): ReactNode {
+  if (!query) return text;
+  const lower = text.toLocaleLowerCase();
+  const q = query.toLocaleLowerCase();
+  const parts: ReactNode[] = [];
+  let from = 0;
+  let at = lower.indexOf(q);
+  while (at !== -1) {
+    if (at > from) parts.push(text.slice(from, at));
+    parts.push(
+      <mark key={at} className="bg-(--hairline) text-(--foreground) rounded-[2px] px-px">
+        {text.slice(at, at + q.length)}
+      </mark>,
+    );
+    from = at + q.length;
+    at = lower.indexOf(q, from);
+  }
+  parts.push(text.slice(from));
+  return parts;
+}
+
+/**
+ * The searchable list of annotated evaluation sentences. The search, the
+ * variety and the open sentence are shared with the 3D shelves
+ * (usePanelBridge("archive")): matching cards light up there, and opening a
+ * card, here or there, shows it at reading size at the top of this list.
+ */
 export default function CorpusBrowser() {
-  const [filterVariety, setFilterVariety] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [bridge, setBridge] = usePanelBridge("archive");
+  const in3D = usePanelPlace() === "3d";
+  const searchId = useId();
+  const readerRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const q = bridge.query.trim();
 
-  const filteredSamples = corpusSamples.filter((sample) => {
-    const matchesVariety = filterVariety === "all" || sample.variety === filterVariety;
-    const matchesSearch =
-      searchQuery === "" ||
-      sample.text.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sample.translation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sample.annotatorNote.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesVariety && matchesSearch;
-  });
+  const matches = corpusSamples.filter((s) => corpusMatches(s, bridge.variety, bridge.query));
+  const open = corpusSamples.find((s) => s.id === bridge.open);
+
+  /**
+   * Closes the open sentence from inside the reader. Its Close button is about
+   * to disappear, so focus goes back to that sentence's Read button, or to the
+   * search box if the sentence is filtered out of the list.
+   */
+  const closeReader = () => {
+    const id = bridge.open;
+    setBridge({ open: null });
+    requestAnimationFrame(() => {
+      const button = id ? list.current?.querySelector<HTMLElement>(`[data-read="${id}"]`) : null;
+      (button ?? searchRef.current)?.focus();
+    });
+  };
+
+  // A card opened, here or on the shelves: bring the reader into view and give it focus.
+  useEffect(() => {
+    if (!open) return;
+    readerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    readerRef.current?.focus({ preventScroll: true });
+  }, [open]);
 
   return (
-    <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/40 dark:bg-stone-900/40 backdrop-blur-xs p-6 overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-stone-200 dark:border-stone-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
-              <Icon icon="ph:database-bold" className="w-4 h-4" />
-            </span>
-            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              Evaluation Corpora & Data Statement Viewer
-            </h3>
-          </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-            Browse author-annotated evaluation sentences from the Nzema few-shot set and Akan social media stress test.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <a
-            href="https://github.com/ellaboevans/ghanaian-langid-eval/blob/main/DATA_STATEMENT.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-amber-500 transition-colors inline-flex items-center gap-1.5"
-          >
-            <Icon icon="ph:file-doc-bold" className="w-3.5 h-3.5" />
-            Data Statement (Bender & Friedman)
-          </a>
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {["all", "nzema", "twi", "pidgin"].map((varKey) => (
-            <button
-              key={varKey}
-              type="button"
-              onClick={() => setFilterVariety(varKey)}
-              className={`text-xs px-2.5 py-1 rounded-lg font-medium capitalize transition-colors cursor-pointer ${
-                filterVariety === varKey
-                  ? "bg-amber-500 text-white font-semibold"
-                  : "bg-stone-100 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100"
-              }`}
-            >
-              {varKey === "all" ? "All Varieties" : varKey}
+    <div className="flex flex-col gap-3">
+      {open && (
+        <article
+          ref={readerRef}
+          tabIndex={-1}
+          aria-labelledby={`${searchId}-reader`}
+          className="flex flex-col gap-2 p-4 rounded-md border border-(--control-line) bg-white outline-none focus-visible:ring-2 focus-visible:ring-(--foreground)"
+        >
+          <div className="flex justify-between items-baseline gap-3">
+            <h4 id={`${searchId}-reader`} className="m-0 text-[13px] font-medium text-(--foreground)">
+              <Meta className="text-(--foreground)! mr-2">{open.id}</Meta>
+              {open.dialect ?? varietyNames[open.variety]}
+            </h4>
+            <button type="button" className="u hit text-[13px] cursor-pointer" onClick={closeReader}>
+              Close
             </button>
-          ))}
-        </div>
-
-        <div className="relative">
-          <Icon
-            icon="ph:magnifying-glass"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-400"
-          />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search corpus tokens..."
-            className="w-full sm:w-56 pl-8 pr-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-950/60 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-amber-500"
-          />
-        </div>
-      </div>
-
-      {/* Corpus Cards Grid */}
-      <div className="grid gap-3 mt-4">
-        {filteredSamples.map((sample: CorpusSample) => (
-          <div
-            key={sample.id}
-            className="p-4 rounded-xl border border-stone-200/80 dark:border-stone-800/80 bg-stone-50/40 dark:bg-stone-950/30 hover:border-amber-500/30 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400">
-                  {sample.id}
-                </span>
-                <span className="text-xs font-semibold text-amber-500">
-                  {sample.dialect || sample.variety.toUpperCase()}
-                </span>
-              </div>
-              <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-stone-200/60 dark:bg-stone-800 text-stone-500">
-                {sample.register}
-              </span>
-            </div>
-
-            <p className="text-sm font-medium text-stone-900 dark:text-stone-100 leading-relaxed font-mono">
-              &quot;{sample.text}&quot;
-            </p>
-
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 italic">
-              Gloss: {sample.translation}
-            </p>
-
-            <div className="mt-2 pt-2 border-t border-stone-200/60 dark:border-stone-800/60 flex items-start gap-1.5 text-[11px] text-stone-600 dark:text-stone-400">
-              <Icon icon="ph:notebook-bold" className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
-              <span>{sample.annotatorNote}</span>
-            </div>
           </div>
-        ))}
+          <p lang={varietyLang[open.variety]} className={`m-0 text-[18px] leading-[1.55] text-(--foreground) ${langText}`}>
+            {open.text}
+          </p>
+          <dl className="m-0 grid grid-cols-[96px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+            <dt className="text-(--muted)">Translation</dt>
+            <dd className="m-0">&ldquo;{open.translation}&rdquo;</dd>
+            <dt className="text-(--muted)">Register</dt>
+            <dd className="m-0">{registerNames[open.register]}</dd>
+            <dt className="text-(--muted)">Annotator note</dt>
+            <dd className="m-0">{open.annotatorNote}</dd>
+          </dl>
+        </article>
+      )}
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor={searchId} className="text-[13px] font-medium text-(--foreground)">
+          Search sentences, translations and notes
+        </label>
+        <input
+          id={searchId}
+          ref={searchRef}
+          type="search"
+          value={bridge.query}
+          onChange={(e) => setBridge({ query: e.target.value })}
+          onFocus={revealOnFocus}
+          placeholder="e.g. gyima, market, dey"
+          className={`hit-min w-full rounded-md border border-(--control-line) bg-white px-3 py-1.5 text-[14px] text-(--foreground) placeholder:text-(--muted) ${langText}`}
+        />
       </div>
+      <ChoiceGroup label="Variety" options={filterOptions} value={bridge.variety} onChange={(variety) => setBridge({ variety })} />
+
+      <p className="m-0 text-[13px] text-(--muted)" aria-live="polite">
+        {matches.length} of {corpusSamples.length} sentences{in3D && matches.length > 0 ? ", lit on the shelves" : ""}
+      </p>
+
+      <ul ref={list} className="m-0 p-0 list-none flex flex-col">
+        {matches.map((s) => {
+          const isOpen = s.id === bridge.open;
+          return (
+            <li
+              key={s.id}
+              className={`flex flex-col gap-1 py-3 border-t border-(--hairline) ${isOpen ? "bg-(--hairline)/40 -mx-2 px-2" : ""}`}
+            >
+              <p className="m-0 flex gap-x-2 gap-y-0.5 flex-wrap items-baseline">
+                <Meta className="text-(--foreground)!">{highlight(s.id, q)}</Meta>
+                <span className="text-[13px] text-(--foreground)">{s.dialect ?? varietyNames[s.variety]}</span>
+                <Meta>{s.register}</Meta>
+                <button
+                  type="button"
+                  data-read={s.id}
+                  aria-pressed={isOpen}
+                  aria-label={`${isOpen ? "Close" : "Read"} ${s.id} at reading size`}
+                  onClick={() => setBridge({ open: isOpen ? null : s.id })}
+                  className="ml-auto u hit text-[13px] cursor-pointer"
+                >
+                  {isOpen ? "Close" : "Read"}
+                </button>
+              </p>
+              <p lang={varietyLang[s.variety]} className={`m-0 text-[14px] text-(--foreground) ${langText}`}>
+                {highlight(s.text, q)}
+              </p>
+              <p className="m-0 text-[13px]">&ldquo;{highlight(s.translation, q)}&rdquo;</p>
+              <p className="m-0 text-[13px] text-(--muted)">Note: {highlight(s.annotatorNote, q)}</p>
+            </li>
+          );
+        })}
+      </ul>
+      {matches.length === 0 && (
+        <p className="m-0 text-[13px]">
+          No sentences match.{" "}
+          <button
+            type="button"
+            className="u"
+            onClick={() => {
+              setBridge({ query: "", variety: "all" });
+              // This button goes away with the message: focus returns to the search box.
+              searchRef.current?.focus();
+            }}
+          >
+            Clear the search
+          </button>
+        </p>
+      )}
     </div>
   );
 }

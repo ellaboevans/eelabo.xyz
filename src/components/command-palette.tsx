@@ -158,7 +158,7 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
         icon: "ph:git-merge-bold",
         badge: "Interactive",
         onSelect: () => {
-          router.push("/lab");
+          router.push("/lab#continuum");
           setIsOpen(false);
         },
       },
@@ -170,7 +170,7 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
         icon: "ph:scissors-bold",
         badge: "NLP Eval",
         onSelect: () => {
-          router.push("/lab");
+          router.push("/lab#token-tax");
           setIsOpen(false);
         },
       },
@@ -181,7 +181,7 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
         category: "Language Lab",
         icon: "ph:text-t-bold",
         onSelect: () => {
-          router.push("/lab");
+          router.push("/lab#orthography");
           setIsOpen(false);
         },
       },
@@ -192,7 +192,7 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
         category: "Language Lab",
         icon: "ph:database-bold",
         onSelect: () => {
-          router.push("/lab");
+          router.push("/lab#archive");
           setIsOpen(false);
         },
       },
