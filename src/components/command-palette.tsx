@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
+import { openCalendly } from "@/lib/utils/calendly";
 import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -128,13 +129,13 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
       },
       {
         id: "nav-book",
-        title: "Book a Chat",
-        subtitle: "Schedule a 30-min call via Calendly",
+        title: "Book a call",
+        subtitle: "30 minutes by video, picked in Calendly",
         category: "Navigation",
         icon: "ph:calendar-check-bold",
         onSelect: () => {
-          router.push("/book");
           setIsOpen(false);
+          openCalendly();
         },
       },
       {

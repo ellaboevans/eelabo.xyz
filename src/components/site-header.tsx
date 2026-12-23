@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Signature from "@/components/signature";
+import CalendlyButton from "@/components/calendly-button";
 
 const routes = [
   { label: "Blog", path: "/blog" },
@@ -11,7 +12,6 @@ const routes = [
   { label: "Lab", path: "/lab" },
   { label: "Playground", path: "/playground" },
   { label: "Contact", path: "/contact" },
-  { label: "Book", path: "/book" },
 ];
 
 const accraTime = new Intl.DateTimeFormat("en-GB", {
@@ -82,6 +82,8 @@ export default function SiteHeader() {
             {route.label}
           </Link>
         ))}
+        {/* Booking opens the Calendly popup rather than a page. */}
+        <CalendlyButton className="u hit">Book</CalendlyButton>
       </nav>
     </header>
   );

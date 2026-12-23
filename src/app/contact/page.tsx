@@ -1,118 +1,84 @@
 import { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import Back from "@/components/back";
-import { Icon } from "@iconify/react";
-import ContactForm from "./_components/contact-form";
 import CalendlyButton from "@/components/calendly-button";
+import ContactForm from "./_components/contact-form";
+import OpenBookingFromLink from "./_components/open-booking";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Contact",
   description:
-    "Get in touch with Evans Elabo. Whether you have a project idea, want to collaborate, or just want to say hello, I'd love to hear from you.",
+    "Get in touch with Evans Elabo about engineering work, research collaborations or a conversation. Send a message, email, or book a 30-minute call.",
   path: "/contact",
-  keywords: ["Contact", "Get in Touch", "Hire", "Collaborate", "Freelance"],
+  keywords: ["Contact", "Get in Touch", "Book a call", "Collaborate", "Hire"],
 });
 
-const contactMethods = [
-  {
-    icon: "line-md:email",
-    label: "Email",
-    value: "ellaboevans@gmail.com",
-    href: "mailto:ellaboevans@gmail.com",
-  },
-  {
-    icon: "line-md:twitter-x",
-    label: "Twitter",
-    value: "@dev_concept",
-    href: "https://twitter.com/dev_concept",
-  },
-  {
-    icon: "line-md:linkedin",
-    label: "LinkedIn",
-    value: "evanselabo",
-    href: "https://linkedin.com/in/evanselabo",
-  },
-  {
-    icon: "line-md:github-loop",
-    label: "GitHub",
-    value: "ellaboevans",
-    href: "https://github.com/ellaboevans",
-  },
+const EMAIL = "ellaboevans@gmail.com";
+
+const elsewhere = [
+  { label: "Email", value: EMAIL, href: `mailto:${EMAIL}`, external: false },
+  { label: "LinkedIn", value: "linkedin.com/in/evanselabo", href: "https://linkedin.com/in/evanselabo", external: true },
+  { label: "GitHub", value: "github.com/ellaboevans", href: "https://github.com/ellaboevans", external: true },
+  { label: "X", value: "@dev_concept", href: "https://x.com/dev_concept", external: true },
 ];
 
 export default function ContactPage() {
   return (
-    <div>
-      <div className="mt-4">
-        <Back />
-      </div>
-
-      <h1 className="text-4xl pb-1 font-bold mt-8">Get in Touch</h1>
-      <p className="dark:text-stone-400 text-stone-500 mt-2">
-        Have a project in mind, want to collaborate, or just want to say hello? I&apos;d love to
-        hear from you. Fill out the form below or reach out through any of my social channels.
-      </p>
-
-      <div className="mt-10 grid gap-4 lg:grid-cols-2">
+    <div className="flex flex-col gap-14">
+      <OpenBookingFromLink />
+      <div className="flex flex-col gap-8">
         <div>
-          <h2 className="text-xl font-bold mb-6 text-stone-900 dark:text-stone-100">
-            Send a Message
-          </h2>
-          <ContactForm />
+          <Back />
         </div>
-
-        <div className="lg:pl-8">
-          <h2 className="text-xl font-bold mb-6 text-stone-900 dark:text-stone-100">
-            Other Ways to Connect
-          </h2>
-
-          <div className="space-y-4">
-            {contactMethods.map((method) => (
-              <a
-                key={method.label}
-                href={method.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 p-4 rounded-lg border border-stone-200 dark:border-stone-700 hover:border-amber-500/50 transition-all group"
-              >
-                <div className="w-10 h-10 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
-                  <Icon
-                    icon={method.icon}
-                    className="w-5 h-5 text-stone-600 dark:text-stone-400 group-hover:text-amber-500 transition-colors"
-                  />
-                </div>
-                <div>
-                  <p className="text-sm text-stone-500 dark:text-stone-400">{method.label}</p>
-                  <p className="font-medium text-stone-900 dark:text-stone-100">{method.value}</p>
-                </div>
-              </a>
-            ))}
-          </div>
-
-          <div className="mt-8 p-6 rounded-xl border border-dashed border-amber-500/30 bg-amber-900/10">
-            <h3 className="font-bold text-stone-900 dark:text-stone-100 mb-2 flex items-center gap-2">
-              <Icon icon="ph:calendar-check" className="w-5 h-5 text-amber-500" />
-              Prefer a Call?
-            </h3>
-            <p className="text-sm text-stone-600 dark:text-stone-400 mb-4">
-              Book a free 30-minute consultation via Calendly to discuss your project in detail.
-            </p>
-            <CalendlyButton
-              className="inline-flex items-center gap-2 text-amber-500 hover:text-amber-400 font-medium transition-colors cursor-pointer"
-            >
-              Schedule via Calendly
-              <Icon icon="ph:arrow-right" className="w-4 h-4" />
-            </CalendlyButton>
-          </div>
-
-          <div className="mt-6 p-4 rounded-lg bg-stone-100/50 dark:bg-stone-800/50">
-            <p className="text-sm text-stone-600 dark:text-stone-400">
-              <strong className="text-stone-900 dark:text-stone-100">Response time:</strong> I
-              typically respond within 24-48 hours during weekdays.
-            </p>
-          </div>
+        <div className="flex flex-col gap-3">
+          <h1 className="m-0 text-4xl font-bold">Get in touch</h1>
+          <p className="m-0 text-(--body)">
+            For engineering work, research collaborations or just a good conversation. Book a call,
+            send a message, or reach me wherever suits you. I usually reply within two working days.
+          </p>
         </div>
       </div>
+
+      <section className="flex flex-col gap-4" aria-labelledby="h-call">
+        <h2 id="h-call" className="m-0 text-[15px] font-medium">
+          Talk it through
+        </h2>
+        <div className="contact-call">
+          <div>
+            <p className="m-0 font-medium">A 30-minute call</p>
+            <p className="m-0 text-(--muted)">By video, at a time that suits you.</p>
+          </div>
+          <CalendlyButton className="contact-button">Book a call</CalendlyButton>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4" aria-labelledby="h-message">
+        <h2 id="h-message" className="m-0 text-[15px] font-medium">
+          Send a message
+        </h2>
+        <ContactForm email={EMAIL} />
+      </section>
+
+      <section className="flex flex-col gap-3" aria-labelledby="h-elsewhere">
+        <h2 id="h-elsewhere" className="m-0 text-[15px] font-medium">
+          Elsewhere
+        </h2>
+        <ul className="contact-links">
+          {elsewhere.map((item) => (
+            <li key={item.label}>
+              <span className="contact-label">{item.label}</span>
+              <a
+                className="u"
+                href={item.href}
+                {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                {item.value}
+                {item.external && <span className="sr-only"> (opens in a new tab)</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
