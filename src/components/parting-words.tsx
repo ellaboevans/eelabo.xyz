@@ -1,28 +1,36 @@
 "use client";
 
 /*
- * The footer's sign-off: "yɛbɛhyia bio" (Akan, "we'll meet again"), set as type
- * you can touch.
+ * The footer's sign-off: a phrase from one of the researched varieties
+ * (lib/constants/parting-phrases.ts), set as type you can touch, with its
+ * English meaning underneath. Every so often it gives way to another one.
  *
  * Every glyph is a small body with its own spring back to where it was typeset.
  * The cursor leaves a wake through the line, letters shove each other aside,
  * any of them can be picked up and thrown, and "Drop the letters" turns gravity
  * on so the word falls into a heap, then sets itself again on request.
  *
+ * Changing phrase: the old letters are tossed up and fade as they fall (about a
+ * third of a second), then the new ones are set, already placed above the line
+ * and invisible before the first paint, and drop into place one after another.
+ * Nothing is ever drawn in the wrong place, so there's no flash between the two.
+ *
+ * It moves on by itself every few seconds, but not while you're pointing at it,
+ * have dropped the letters, or have focus on its buttons; not while it's off
+ * screen or the tab is hidden; and never once "Pause" is pressed (WCAG 2.2.2).
+ * "Another phrase" moves on at once, and is announced politely to screen
+ * readers. With reduced motion the phrase is typeset and still, never changes by
+ * itself, and "Another phrase" swaps it straight away.
+ *
  * Why no animation library: springs, gravity, collisions and dragging all act on
  * the same bodies in the same instant, so they need one integrator. Tween and
- * spring libraries animate values one at a time; here a ~200-line fixed-step
- * solver writes transforms straight to the DOM, with no React renders per frame.
- *
- * Accessibility: the phrase is real text for screen readers (the glyph layer is
- * aria-hidden), the drop/set control is a plain button, and with reduced motion
- * the word is simply typeset, with nothing moving. The loop sleeps when the
- * letters are at rest, when the footer is off screen and when the tab is hidden.
+ * spring libraries animate values one at a time; here a fixed-step solver writes
+ * transforms straight to the DOM, with no React renders per frame. The loop
+ * sleeps when the letters are at rest, off screen, and when the tab is hidden.
  */
 
-import { useEffect, useRef, useState } from "react";
-
-const PHRASE = "yɛbɛhyia bio";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { inNewYearSeason, PARTING_PHRASES, SEASONAL_PHRASE } from "@/lib/constants/parting-phrases";
 
 // Tuned by feel, in px and seconds.
 const STEP = 1 / 120; // fixed physics step
@@ -35,6 +43,12 @@ const PUSH = 9000; // how hard the cursor's field pushes
 const WAKE = 7; // how much of the cursor's own velocity it hands on
 const GRAB = 900; // stiffness of the spring between a held letter and the pointer
 const MAX_SPEED = 4200;
+const LEAVE = 0.34; // how long the old phrase takes to clear
+const FADE_IN = 0.18; // each new letter fades in as it starts to drop
+const ROTATE_MS = 8000; // how long a phrase stays when nobody's playing with it
+// Largest type: 132px, or 19% of the column. Matches .parting-stage's height in CSS.
+const MAX_SIZE = 132;
+const MAX_SIZE_OF_WIDTH = 0.19;
 
 type Body = {
   el: HTMLSpanElement;
@@ -50,27 +64,111 @@ type Body = {
   hw: number; // half the ink's width and height: what touches the floor and walls
   hh: number;
   wakeAt: number; // in "set" mode, when this letter starts heading home (stagger)
+  appearAt: number; // when an entering letter becomes visible
+  o: number; // opacity last written
 };
 
 type Mode = "set" | "dropped";
+type Engine = { drop: () => void; set: () => void; leave: (done: () => void) => void };
+
+/** "we’ll meet again" → "we’ll meet again."; "how are you?" keeps its own mark. */
+const sentence = (meaning: string) => (/[.?!]$/.test(meaning) ? meaning : `${meaning}.`);
 
 export default function PartingWords() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
   const [reduced, setReduced] = useState(false);
   const [mode, setMode] = useState<Mode>("set");
-  // The physics lives outside React; this lets the button reach it.
-  const api = useRef<{ drop: () => void; set: () => void } | null>(null);
+  const [index, setIndex] = useState(0); // the server renders the first phrase
+  const [swaps, setSwaps] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
+  const [announce, setAnnounce] = useState("");
+
+  // The physics lives outside React; this lets the buttons reach it.
+  const engine = useRef<Engine | null>(null);
+  // These outlive the engine, which is rebuilt for each phrase.
+  const entered = useRef(false); // the first-view entrance has played
+  const firstLook = useRef(true);
+  const dropIn = useRef(false); // the next phrase to be set drops in
+  const swapping = useRef(false);
+  const bag = useRef<number[]>([]);
+  const seasonChecked = useRef(false);
+
+  const phrase = PARTING_PHRASES[index];
+  const glyphs = Array.from(phrase.text.toLowerCase());
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(mq.matches);
     update();
     mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    const onVisibility = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "0px 0px -12% 0px" });
+    if (rootRef.current) io.observe(rootRef.current);
+    return () => {
+      mq.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", onVisibility);
+      io.disconnect();
+    };
   }, []);
 
+  /** Random order: every phrase once before any repeats, never the same twice running. */
+  const draw = useCallback(() => {
+    if (!seasonChecked.current) {
+      seasonChecked.current = true;
+      if (inNewYearSeason() && index !== SEASONAL_PHRASE) return SEASONAL_PHRASE;
+    }
+    bag.current = bag.current.filter((i) => i !== index);
+    if (!bag.current.length) {
+      const rest = PARTING_PHRASES.map((_, i) => i).filter((i) => i !== index);
+      for (let i = rest.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      bag.current = rest;
+    }
+    return bag.current.shift()!;
+  }, [index]);
+
+  const next = useCallback(
+    (byUser: boolean) => {
+      if (swapping.current) return;
+      const to = draw();
+      const finish = () => {
+        swapping.current = false;
+        dropIn.current = !reduced;
+        setIndex(to);
+        setMode("set");
+        setSwaps((n) => n + 1);
+        if (byUser) {
+          const p = PARTING_PHRASES[to];
+          setAnnounce(`${p.text} — ${p.language} for “${sentence(p.meaning)}”`);
+        }
+      };
+      if (reduced || !engine.current) return finish();
+      swapping.current = true;
+      engine.current.leave(finish);
+    },
+    [draw, reduced],
+  );
+
+  // Moving on by itself, when nobody's playing with it.
+  const held = reduced || paused || hover || focused || !onScreen || tabHidden || mode === "dropped";
   useEffect(() => {
+    if (held) return;
+    const t = window.setTimeout(() => next(false), ROTATE_MS);
+    return () => window.clearTimeout(t);
+  }, [held, index, next]);
+
+  // The physics, rebuilt for each phrase. A layout effect, so a new phrase's
+  // letters are placed (and hidden) before the browser first paints them.
+  useLayoutEffect(() => {
     const stage = stageRef.current;
     const line = lineRef.current;
     if (!stage || !line) return;
@@ -84,13 +182,16 @@ export default function PartingWords() {
       return () => ro.disconnect();
     }
 
-    const glyphs = Array.from(line.querySelectorAll<HTMLSpanElement>("[data-glyph]"));
+    const glyphEls = Array.from(line.querySelectorAll<HTMLSpanElement>("[data-glyph]"));
     let bodies: Body[] = [];
     let pairMin: number[][] = []; // closest two letters may get: never closer than when typeset
     let em = 64;
     let width = 0;
     let height = 0;
-    let current: Mode = "set";
+    let current: Mode | "leaving" = "set";
+    let leftAt = 0;
+    let onLeft: (() => void) | null = null;
+    let leaveTimer = 0;
 
     const pointer = { x: 0, y: 0, vx: 0, vy: 0, t: 0, inside: false, held: -1, downAt: 0, downX: 0, downY: 0, id: -1 };
 
@@ -100,7 +201,6 @@ export default function PartingWords() {
     let now = 0; // simulation clock, seconds
     let calm = 0; // consecutive quiet steps
     let visible = false;
-    let entered = false;
 
     const measure = () => {
       em = fitType(stage, line);
@@ -108,7 +208,7 @@ export default function PartingWords() {
       height = stage.clientHeight;
       const ctx = document.createElement("canvas").getContext("2d")!;
       const prev = bodies;
-      bodies = glyphs.map((el, i) => {
+      bodies = glyphEls.map((el, i) => {
         const cs = getComputedStyle(el);
         ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
         const m = ctx.measureText(el.textContent ?? "");
@@ -130,7 +230,7 @@ export default function PartingWords() {
         // On a resize, keep each letter's offset from home so nothing jumps.
         return p
           ? { ...p, el, hx, hy, r, hw, hh, x: hx + (p.x - p.hx), y: hy + (p.y - p.hy) }
-          : { el, hx, hy, r, hw, hh, x: hx, y: hy, vx: 0, vy: 0, a: 0, va: 0, wakeAt: 0 };
+          : { el, hx, hy, r, hw, hh, x: hx, y: hy, vx: 0, vy: 0, a: 0, va: 0, wakeAt: 0, appearAt: -Infinity, o: 1 };
       });
       pairMin = bodies.map((a) => bodies.map((b) => Math.min(a.r + b.r, Math.hypot(a.hx - b.hx, a.hy - b.hy) * 0.97)));
       render();
@@ -139,6 +239,14 @@ export default function PartingWords() {
     const render = () => {
       for (const b of bodies) {
         b.el.style.transform = `translate3d(${(b.x - b.hx).toFixed(2)}px, ${(b.y - b.hy).toFixed(2)}px, 0) rotate(${b.a.toFixed(4)}rad)`;
+        const o =
+          current === "leaving"
+            ? Math.max(0, 1 - (now - leftAt) / LEAVE)
+            : Math.max(0, Math.min(1, (now - b.appearAt) / FADE_IN));
+        if (o !== b.o) {
+          b.el.style.opacity = o === 1 ? "" : o.toFixed(3);
+          b.o = o;
+        }
       }
     };
 
@@ -147,6 +255,7 @@ export default function PartingWords() {
       const field = em * FIELD;
       const floor = Math.max(height, ...bodies.map((b) => b.hy + b.hh + 1));
       const ceiling = -height * 0.8;
+      const leaving = current === "leaving";
 
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
@@ -160,7 +269,7 @@ export default function PartingWords() {
         } else if (current === "set" && now >= b.wakeAt) {
           ax = (b.hx - b.x) * SPRING - b.vx * DAMPING;
           ay = (b.hy - b.y) * SPRING - b.vy * DAMPING;
-        } else if (current === "dropped") {
+        } else if (current === "dropped" || leaving) {
           ay = GRAVITY;
           ax = -b.vx * 0.4; // a little air
         } else {
@@ -168,7 +277,7 @@ export default function PartingWords() {
         }
 
         // The cursor's field: a soft push away from it, plus a share of its velocity.
-        if (pointer.inside && pointer.held !== i) {
+        if (pointer.inside && pointer.held !== i && !leaving) {
           const dx = b.x - pointer.x;
           const dy = b.y - pointer.y;
           const d = Math.hypot(dx, dy) || 1;
@@ -200,6 +309,9 @@ export default function PartingWords() {
         }
         b.a += b.va * dt;
       }
+
+      // A leaving phrase passes through everything: it's only fading away.
+      if (leaving) return;
 
       // Letters push each other apart (a few passes, so a heap stays stacked).
       for (let pass = 0; pass < 3; pass++) {
@@ -281,14 +393,21 @@ export default function PartingWords() {
 
     // Total motion left, to know when everything is at rest and the loop can sleep.
     const restless = () => {
-      if (pointer.held >= 0) return true;
+      if (pointer.held >= 0 || current === "leaving") return true;
       let e = 0;
       for (const b of bodies) {
         e += b.vx * b.vx + b.vy * b.vy + b.va * b.va * 400;
         if (current === "set") e += ((b.x - b.hx) ** 2 + (b.y - b.hy) ** 2 + b.a * b.a * 400) * 50;
-        if (current === "set" && now < b.wakeAt) return true;
+        if (current === "set" && now < b.wakeAt + FADE_IN) return true;
       }
       return e > 4 * bodies.length;
+    };
+
+    const finishLeaving = () => {
+      window.clearTimeout(leaveTimer);
+      const done = onLeft;
+      onLeft = null;
+      done?.();
     };
 
     const frame = (t: number) => {
@@ -301,6 +420,10 @@ export default function PartingWords() {
         acc -= STEP;
       }
       render();
+      if (current === "leaving" && now - leftAt >= LEAVE) {
+        finishLeaving();
+        return; // React is about to set the next phrase, which rebuilds all of this
+      }
       calm = restless() ? 0 : calm + 1;
       if (calm > 20 && !pointer.inside) {
         if (current === "set") {
@@ -346,12 +469,19 @@ export default function PartingWords() {
       wake();
     };
 
+    const release = () => {
+      if (pointer.id >= 0 && stage.hasPointerCapture(pointer.id)) stage.releasePointerCapture(pointer.id);
+      pointer.held = -1;
+      pointer.id = -1;
+      delete stage.dataset.holding;
+    };
+
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || current === "leaving") return;
       const target = (e.target as HTMLElement).closest<HTMLElement>("[data-glyph]");
       const p = local(e);
       // Pick the letter under the pointer, or the nearest one within reach.
-      let pick = target ? glyphs.indexOf(target as HTMLSpanElement) : -1;
+      let pick = target ? glyphEls.indexOf(target as HTMLSpanElement) : -1;
       if (pick < 0) {
         let best = Infinity;
         bodies.forEach((b, i) => {
@@ -387,15 +517,13 @@ export default function PartingWords() {
         b.vy = pointer.vy;
         b.va += pointer.vx * 0.004;
       }
-      pointer.held = -1;
-      pointer.id = -1;
+      release();
       if (e.pointerType === "touch") pointer.inside = false;
-      delete stage.dataset.holding;
-      if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
       wake();
     };
 
     const drop = () => {
+      if (current === "leaving") return;
       current = "dropped";
       // Knock the word upward first so it tumbles, rather than just slumping.
       bodies.forEach((b) => {
@@ -407,37 +535,56 @@ export default function PartingWords() {
     };
 
     const set = () => {
+      if (current === "leaving") return;
       current = "set";
       // Letters return one after another, left to right, like type being set.
       bodies.forEach((b, i) => (b.wakeAt = now + i * 0.055));
       wake();
     };
 
-    api.current = { drop, set };
+    // Out with this phrase: tossed up, spinning, fading as gravity takes it.
+    const leave = (done: () => void) => {
+      release();
+      current = "leaving";
+      leftAt = now;
+      onLeft = done;
+      bodies.forEach((b) => {
+        b.vy = Math.min(b.vy, 0) - em * (3 + Math.random() * 4);
+        b.vx += (Math.random() - 0.5) * em * 5;
+        b.va += (Math.random() - 0.5) * 14;
+      });
+      // With nothing animating (off screen, a hidden tab), don't wait for frames;
+      // and never wait for ever, whatever happens to them.
+      if (!visible || document.hidden) return finishLeaving();
+      leaveTimer = window.setTimeout(finishLeaving, LEAVE * 1000 + 400);
+      wake();
+    };
 
-    // The entrance: the first time the footer scrolls into view, the letters fall
-    // into the line from above. (Not if it's already on screen when the page loads:
-    // then the word is simply there.)
+    engine.current = { drop, set, leave };
+
+    // In with a phrase: each letter waits, unseen, above its place, then fades in
+    // as its spring pulls it down into the line, one after another.
     const entrance = () => {
       bodies.forEach((b, i) => {
         b.y = b.hy - em * (1.6 + Math.random() * 0.8);
         b.x = b.hx + (Math.random() - 0.5) * em * 0.4;
         b.a = (Math.random() - 0.5) * 0.8;
         b.vx = b.vy = b.va = 0;
-        b.wakeAt = now + 0.05 + i * 0.045;
+        b.wakeAt = b.appearAt = now + 0.05 + i * 0.045;
       });
       render();
     };
 
-    let firstLook = true;
+    // The first time the footer scrolls into view, the letters fall into the line.
+    // (Not if it's already on screen when the page loads: then the word is simply there.)
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && !entered) {
-          entered = true;
-          if (!firstLook) entrance();
+        if (visible && !entered.current) {
+          entered.current = true;
+          if (!firstLook.current) entrance();
         }
-        firstLook = false;
+        firstLook.current = false;
         if (visible) wake();
       },
       { rootMargin: "0px 0px -12% 0px" },
@@ -451,6 +598,11 @@ export default function PartingWords() {
     });
 
     measure();
+    if (dropIn.current) {
+      dropIn.current = false;
+      entered.current = true;
+      entrance();
+    }
     document.fonts?.ready.then(() => {
       measure();
       wake();
@@ -466,6 +618,7 @@ export default function PartingWords() {
 
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(leaveTimer);
       ro.disconnect();
       io.disconnect();
       stage.removeEventListener("pointermove", onMove);
@@ -474,55 +627,86 @@ export default function PartingWords() {
       stage.removeEventListener("pointerup", onUp);
       stage.removeEventListener("pointercancel", onUp);
       document.removeEventListener("visibilitychange", onVisibility);
-      for (const el of glyphs) el.style.transform = el.style.transformOrigin = "";
-      api.current = null;
+      delete stage.dataset.holding;
+      for (const el of glyphEls) el.style.transform = el.style.transformOrigin = el.style.opacity = "";
+      engine.current = null;
     };
-  }, [reduced]);
+  }, [reduced, index]);
 
-  const toggle = () => {
-    const next = mode === "set" ? "dropped" : "set";
-    if (next === "dropped") api.current?.drop();
-    else api.current?.set();
-    setMode(next);
+  const toggleDrop = () => {
+    if (swapping.current) return;
+    const nextMode = mode === "set" ? "dropped" : "set";
+    if (nextMode === "dropped") engine.current?.drop();
+    else engine.current?.set();
+    setMode(nextMode);
   };
 
   return (
-    <div className="parting">
-      <div ref={stageRef} className="parting-stage" data-motion={reduced ? "off" : "on"}>
-        <p className="parting-line" lang="ak">
-          <span className="sr-only">Yɛbɛhyia bio</span>
-          <span ref={lineRef} className="parting-glyphs" aria-hidden="true">
-            {Array.from(PHRASE).map((ch, i) =>
+    <div
+      ref={rootRef}
+      className="parting"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setFocused(false)}
+    >
+      {/* The big type is decoration; the caption below carries the words. */}
+      <div ref={stageRef} className="parting-stage" data-motion={reduced ? "off" : "on"} aria-hidden="true">
+        <div className="parting-line">
+          <span ref={lineRef} className="parting-glyphs">
+            {glyphs.map((ch, i) =>
               ch === " " ? (
-                <span key={i} className="parting-space" />
+                <span key={`${index}-${i}`} className="parting-space" />
               ) : (
-                <span key={i} data-glyph="" className="parting-glyph">
+                <span key={`${index}-${i}`} data-glyph="" className="parting-glyph">
                   {ch}
                 </span>
               ),
             )}
           </span>
-        </p>
+        </div>
       </div>
       <div className="parting-caption">
-        <span>
-          <span lang="ak">Yɛbɛhyia bio</span>: Akan for “we’ll meet again.”
-        </span>
-        {!reduced && (
-          <button type="button" className="u hit" onClick={toggle}>
-            {mode === "set" ? "Drop the letters" : "Set them again"}
+        <p key={index} className={`parting-meaning${swaps ? " parting-meaning-new" : ""}`}>
+          <span lang={phrase.lang}>{phrase.text}</span> — {phrase.language} for “{sentence(phrase.meaning)}”
+        </p>
+        <div className="parting-controls">
+          <button type="button" className="u hit" onClick={() => next(true)}>
+            Another phrase
           </button>
-        )}
+          {!reduced && (
+            <>
+              <button type="button" className="u hit" onClick={toggleDrop}>
+                {mode === "set" ? "Drop the letters" : "Set them again"}
+              </button>
+              <button
+                type="button"
+                className="u hit"
+                aria-label={paused ? "Play rotating phrases" : "Pause rotating phrases"}
+                onClick={() => setPaused((p) => !p)}
+              >
+                {paused ? "Play" : "Pause"}
+              </button>
+            </>
+          )}
+        </div>
       </div>
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
     </div>
   );
 }
 
-/** Size the line to fill the stage's width exactly, and return the font size in px. */
+/**
+ * Size the line to fill the stage's width, but no larger than the stage allows
+ * (short words stop growing), and return the font size in px.
+ */
 function fitType(stage: HTMLElement, line: HTMLElement) {
   line.style.fontSize = "100px";
   const natural = line.scrollWidth;
-  const size = Math.max(36, Math.min(132, (stage.clientWidth / natural) * 100 * 0.995));
+  const cap = Math.min(MAX_SIZE, stage.clientWidth * MAX_SIZE_OF_WIDTH);
+  const size = Math.max(30, Math.min(cap, (stage.clientWidth / natural) * 100 * 0.995));
   stage.style.setProperty("--parting-size", `${size}px`);
   line.style.fontSize = "";
   return size;

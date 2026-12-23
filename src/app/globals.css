@@ -2285,18 +2285,23 @@ dialog.lab-shortcuts[data-closing]::backdrop {
 
 
 /* Footer sign-off (components/parting-words.tsx) ----------------------------- */
-/* "yɛbɛhyia bio" set edge to edge. The stage's bottom edge is the floor the
-   letters stand on, drawn as a hairline; the space above is room to throw them. */
+/* A phrase set edge to edge. The stage's bottom edge is the floor the letters
+   stand on, drawn as a hairline; the space above is room to throw them. */
 .parting {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 28px;
+  container-type: inline-size;
 }
 .parting-stage {
-  --parting-size: 72px;
+  /* The largest the type gets (132px, or 19% of the column; see fitType). The
+     stage is sized for that, so it's the same height for every phrase, long or
+     short, and right from the server's first render: the footer never jumps. */
+  --parting-max: min(132px, 19cqw);
+  --parting-size: var(--parting-max);
   position: relative;
-  height: calc(var(--parting-size) * 1.45);
+  height: calc(var(--parting-max) * 1.45);
   display: flex;
   align-items: flex-end;
   border-bottom: 1px solid var(--hairline);
@@ -2318,7 +2323,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   letter-spacing: -0.05em;
   line-height: 1;
   color: var(--foreground);
-  /* Room for the descender of the y, so its ink clears the floor line. */
+  /* Room for descenders (the y, the comma), so their ink clears the floor line. */
   padding-bottom: 0.1em;
 }
 .parting-glyph {
@@ -2344,4 +2349,32 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   gap: 4px 16px;
   flex-wrap: wrap;
   font-size: 13px;
+}
+.parting-meaning {
+  margin: 0;
+}
+/* A new meaning eases in as its phrase drops into place. */
+.parting-meaning-new {
+  animation: parting-meaning-in 0.45s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes parting-meaning-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.parting-controls {
+  display: flex;
+  gap: 0 14px;
+  flex-wrap: wrap;
+}
+@media (any-pointer: coarse) {
+  .parting-controls {
+    gap: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parting-meaning-new {
+    animation: none;
+  }
 }
