@@ -1,14 +1,11 @@
-import OpenGraphImage from "../opengraph-image";
+import { OG_SIZE, OG_TYPE, shareCard } from "@/lib/og/share-card";
+import { SITE_CONFIG } from "@/lib/seo/site";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-export const alt = "Blog preview";
-export const size = {
-  width: 1200,
-  height: 630,
-};
-export const contentType = "image/png";
+export const alt = `${SITE_CONFIG.authorName}'s blog: thoughts, project notes and discoveries in software engineering`;
+export const size = OG_SIZE;
+export const contentType = OG_TYPE;
 
 export default function BlogOpenGraphImage() {
-  return OpenGraphImage();
+  return shareCard({ headline: ["Thoughts, project notes and", "discoveries in software engineering."], footer: "elabo.me/blog" });
 }

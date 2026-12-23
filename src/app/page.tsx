@@ -59,13 +59,12 @@ export default async function Home() {
 
       <Section title="Today">
         <p className="m-0 text-(--body)">
-          I’m a software engineer and researcher working where full-stack development meets
-          computational linguistics. I build front ends with Angular and Next.js, and back ends with
-          Node.js, Prisma, Supabase and Go. I’m a software engineer at{" "}
+          I’m a software engineer at{" "}
           <a className="u" href="https://amalitech.com/" {...ext}>
             AmaliTech
           </a>
-          .
+          , working where full-stack development meets computational linguistics. I build interfaces
+          in Angular and Next.js, and the services behind them in Node.js, Prisma, Supabase and Go.
         </p>
         <p className="m-0 text-(--body)">
           On the research side, I study orthographic variation, corpus construction and NLP evaluation
@@ -82,7 +81,11 @@ export default async function Home() {
         </p>
         <p className="m-0 text-(--body)">
           Always open to engineering work, research collaborations and good conversations.{" "}
-          <CalendlyButton className="u">Book a call</CalendlyButton>.
+          <CalendlyButton className="u">Book a call</CalendlyButton>, or connect with me on{" "}
+          <a className="u" href="https://linkedin.com/in/evanselabo" {...ext}>
+            LinkedIn
+          </a>
+          .
         </p>
       </Section>
 

@@ -52,11 +52,12 @@ export default function SiteHeader() {
       <div className="flex justify-between items-start gap-4 flex-wrap">
         <div>
           <Name className="m-0 text-[15px] font-semibold tracking-[-0.01em] leading-[1.6] font-(family-name:--font-paragraph)">
+            {/* The same signature on every page; elsewhere it links home. */}
             {isHome ? (
-              <Signature className="w-[236px] max-w-full mb-1.5 text-(--foreground)" />
+              <Signature replay className="w-[236px] max-w-full mb-1.5 text-(--foreground)" />
             ) : (
-              <Link href="/" className="hit text-(--foreground) no-underline">
-                Evans Elabo
+              <Link href="/" className="signature-link inline-flex max-w-full mb-1.5 text-(--foreground) no-underline">
+                <Signature className="w-[236px] max-w-full" />
               </Link>
             )}
           </Name>

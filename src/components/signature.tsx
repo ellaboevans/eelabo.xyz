@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SIGNATURE_STROKES, SIGNATURE_VIEWBOX } from "@/lib/signature-strokes";
 
 const PEN_TIME = 2.6; // seconds the pen spends writing the whole name
@@ -21,20 +21,45 @@ const timings = SIGNATURE_STROKES.reduce<{ at: number; list: { delay: number; du
 );
 const DONE = timings.at - PEN_LIFT; // the moment the last stroke ends
 
+/** Whether the name has already been written in this visit: then it shows signed. */
+let signed = false;
+
 /**
  * "Evans Elabo", written stroke by stroke like a pen signing. When it's done, a
- * small Ghana flag unfurls beside it. Clicking the name writes it again.
+ * small Ghana flag unfurls beside it.
+ *
+ * It writes itself the first time it appears in a visit, on whichever page;
+ * moving to another page shows it already signed, so the header doesn't replay.
+ * With `replay`, clicking the name writes it again (the home page).
  */
-export default function Signature({ className }: { className?: string }) {
+export default function Signature({ className, replay = false }: { className?: string; replay?: boolean }) {
   const [round, setRound] = useState(0);
+  const [still, setStill] = useState(() => signed);
+  useEffect(() => {
+    signed = true;
+  }, []);
+  // Once written and the flag has waved, settle into the drawn state, the same
+  // one other pages show (a finished dash animation draws a touch fainter).
+  useEffect(() => {
+    if (still) return;
+    const timer = window.setTimeout(() => setStill(true), (DONE + 3.3) * 1000);
+    return () => window.clearTimeout(timer);
+  }, [still, round]);
 
   return (
     <span
       key={round}
-      className={`signature-wrap ${className ?? ""}`}
+      className={`signature-wrap ${still ? "signature-still" : ""} ${replay ? "signature-replay" : ""} ${className ?? ""}`}
       style={{ ["--signed" as string]: `${DONE.toFixed(3)}s` }}
-      onClick={() => setRound((n) => n + 1)}
-      title="Sign again"
+      onClick={
+        replay
+          ? () => {
+              setStill(false);
+              setRound((n) => n + 1);
+            }
+          : undefined
+      }
+      title={replay ? "Sign again" : undefined}
     >
       <svg className="signature" viewBox={SIGNATURE_VIEWBOX} role="img" aria-label="Evans Elabo">
         {SIGNATURE_STROKES.map((stroke, i) => (
