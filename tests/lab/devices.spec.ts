@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseView, currentLayout, currentStation, currentView, isTouch, offeredViews, opened, openLab, record, screenshotPath, settle, shell, stations, stationTitles, views3D } from "./helpers";
+import { isPhone, skipOnPhones, chooseView, currentLayout, currentStation, currentView, isTouch, offeredViews, opened, openLab, record, screenshotPath, settle, shell, stations, stationTitles, views3D } from "./helpers";
 
 /**
  * Does the lab work on each device? What each one is offered, that every
@@ -11,7 +11,21 @@ import { chooseView, currentLayout, currentStation, currentView, isTouch, offere
 type Lab = { tier: string; station: string; motions: string[]; loseContext: () => void; glides: number; frames: number };
 const lab = <T>(page: Page, read: (l: Lab) => T) => page.evaluate(`(${read})(window._lab)`) as Promise<T>;
 
+test("D11 phones get the classic lab only, and say why", async ({ page }, info) => {
+  test.skip(!isPhone(info), "Only phones are kept to the classic lab");
+  // Even a visitor who chose a 3D mode before (say, on this phone before this change) stays in classic.
+  await page.addInitScript(() => localStorage.setItem("lab:view", "tour"));
+  await page.goto("/lab?at=archive");
+  await expect(page.getByText("The 3D lab is made for bigger screens.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Explore the lab in 3D" })).toHaveCount(0);
+  await expect(shell(page)).toHaveCount(0);
+  // The station in the URL still opens, and its tools work.
+  await expect(page.locator("section#archive h2")).toBeFocused();
+  record(info, "devices", "D11-phone-classic", { message: "shown", threeD: "not offered", classic: "works" });
+});
+
 test("D1 the 3D view starts, with the layout and modes that fit the device", async ({ page }, info) => {
+  skipOnPhones(info);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   const started = Date.now();
@@ -151,6 +165,7 @@ test("D6 a lost graphics context falls back to Classic and says why, and 3D reop
 });
 
 test("D7 Reduce Motion: Classic by default, 3D on request, and nothing glides", async ({ page }, info) => {
+  skipOnPhones(info);
   await page.emulateMedia({ reducedMotion: "reduce" });
   // A first visit: nothing remembered.
   await page.addInitScript(() => sessionStorage.setItem("lab:line-drawn", "1"));

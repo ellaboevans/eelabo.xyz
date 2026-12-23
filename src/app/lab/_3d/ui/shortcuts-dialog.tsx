@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useImperativeHandle, useRef } from "react";
+import { cancelWithMotion, clearClosing, closeWithMotion, submitWithMotion } from "./dialog-motion";
 
 export interface ShortcutsHandle {
   open: () => void;
@@ -84,14 +85,16 @@ export const ShortcutsDialog = forwardRef<ShortcutsHandle>(function ShortcutsDia
       ref={dialog}
       className="lab-shortcuts"
       aria-labelledby="lab-shortcuts-title"
+      onCancel={cancelWithMotion}
       onClose={() => {
+        clearClosing(dialog.current);
         const target = opener.current;
         opener.current = null;
         if (target?.isConnected) target.focus({ preventScroll: true });
       }}
       onClick={(e) => {
         // A click on the backdrop (the dialog element itself, outside the card) closes it.
-        if (e.target === dialog.current) dialog.current?.close();
+        if (e.target === dialog.current) closeWithMotion(dialog.current);
       }}
     >
       <div className="lab-shortcuts-card">
@@ -121,7 +124,7 @@ export const ShortcutsDialog = forwardRef<ShortcutsHandle>(function ShortcutsDia
             <li>Drag the panel’s top edge, or use its arrow buttons, to resize it on phones and upright tablets.</li>
           </ul>
         </div>
-        <form method="dialog" className="flex justify-end">
+        <form method="dialog" className="flex justify-end" onSubmit={submitWithMotion}>
           <button type="submit" className="lab-button">
             Close
           </button>

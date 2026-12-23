@@ -5,6 +5,7 @@ import { useLab } from "../../_lib/store";
 import { dwellChoices, lookButtonsOn, useComfort, vignetteOn, type DwellMs } from "../../_lib/view-mode";
 import { firstPerson } from "../immersive/first-person";
 import { registerFx } from "../immersive/fx";
+import { cancelWithMotion, clearClosing, closeWithMotion, submitWithMotion } from "./dialog-motion";
 
 /* ------------------------------------------------------------------------ */
 /* Comfort settings                                                          */
@@ -52,13 +53,15 @@ export const ComfortDialog = forwardRef<ComfortHandle>(function ComfortDialog(_,
       ref={dialog}
       className="lab-shortcuts"
       aria-labelledby="lab-comfort-title"
+      onCancel={cancelWithMotion}
       onClose={() => {
+        clearClosing(dialog.current);
         const target = opener.current;
         opener.current = null;
         if (target?.isConnected) target.focus({ preventScroll: true });
       }}
       onClick={(e) => {
-        if (e.target === dialog.current) dialog.current?.close();
+        if (e.target === dialog.current) closeWithMotion(dialog.current);
       }}
     >
       <div className="lab-shortcuts-card">
@@ -130,7 +133,7 @@ export const ComfortDialog = forwardRef<ComfortHandle>(function ComfortDialog(_,
             onChange={(v) => comfort.set({ vrSmooth: v })}
           />
         </div>
-        <form method="dialog" className="flex justify-end">
+        <form method="dialog" className="flex justify-end" onSubmit={submitWithMotion}>
           <button type="submit" className="lab-button">
             Done
           </button>

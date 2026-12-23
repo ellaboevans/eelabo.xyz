@@ -1,4 +1,4 @@
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -21,6 +21,11 @@ export const views: View[] = ["classic", "tour", "walk", "preview"];
 export const views3D: Exclude<View, "classic">[] = ["tour", "walk", "preview"];
 
 export const isTouch = (info: TestInfo) => ["android", "iphone", "ipad"].includes(info.project.name);
+/** Phones get the classic lab only: there is no way into 3D on them (capability.ts, HARD_REASONS). */
+export const isPhone = (info: TestInfo) => ["android", "iphone"].includes(info.project.name);
+export const PHONES_CLASSIC_ONLY = "Phones get the classic lab only; the 3D view isn't offered on them";
+/** Skips a test that needs the 3D view, on the phone projects. */
+export const skipOnPhones = (info: TestInfo = test.info()) => test.skip(isPhone(info), PHONES_CLASSIC_ONLY);
 
 /**
  * Opens the lab in a view, at a station. The view is chosen the way a returning
@@ -28,6 +33,7 @@ export const isTouch = (info: TestInfo) => ["android", "iphone", "ipad"].include
  * (once, so a later reload keeps whatever the test changed).
  */
 export async function openLab(page: Page, view: View, station: StationId = "foyer", query = "") {
+  if (view !== "classic") skipOnPhones();
   await page.addInitScript((v) => {
     if (sessionStorage.getItem("e2e:init")) return;
     sessionStorage.setItem("e2e:init", "1");
@@ -40,7 +46,12 @@ export async function openLab(page: Page, view: View, station: StationId = "foye
   if (view === "classic") {
     await expect(page.locator("h1")).toBeVisible();
     // The shell decides the view after mount; classic is settled once the way into 3D is offered.
-    await expect(page.getByRole("button", { name: "Explore the lab in 3D" }).or(page.getByText("needs WebGL2"))).toBeVisible();
+    await expect(
+      page
+        .getByRole("button", { name: "Explore the lab in 3D" })
+        .or(page.getByText("needs WebGL2"))
+        .or(page.getByText("made for bigger screens")),
+    ).toBeVisible();
     return;
   }
   await expect(page.locator(`.lab-3d-shell[data-view="${view}"]`)).toBeVisible({ timeout: 120_000 });

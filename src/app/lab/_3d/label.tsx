@@ -52,6 +52,11 @@ const eye = new Vector3();
 export function screenPx(camera: PerspectiveCamera, viewportHeight: number, position: Vector3, fontSize: number) {
   camera.getWorldDirection(forward);
   camera.getWorldPosition(eye);
+  return screenPxFrom(camera, viewportHeight, position, fontSize);
+}
+
+/** screenPx, with the camera's `eye` and `forward` already read for this frame. */
+function screenPxFrom(camera: PerspectiveCamera, viewportHeight: number, position: Vector3, fontSize: number) {
   const depth = point.copy(position).sub(eye).dot(forward);
   if (depth <= Math.max(camera.near, 0.01)) return 0;
   const visibleHeight = (2 * depth) / camera.projectionMatrix.elements[5];
@@ -67,15 +72,15 @@ const scale = new Vector3();
 const normal = new Vector3();
 const toCamera = new Vector3();
 const worldQuat = new Quaternion();
+const labelAt = new Vector3();
 
 /**
  * How squarely a label faces the camera: 1 face-on, 0 edge-on, negative from
  * behind. Text at an angle reads smaller by about this much.
  */
-function facing(object: Object3D, camera: PerspectiveCamera, at: Vector3) {
-  object.getWorldQuaternion(worldQuat);
-  normal.set(0, 0, 1).applyQuaternion(worldQuat);
-  toCamera.copy(camera.getWorldPosition(eye)).sub(at).normalize();
+function facing(quaternion: Quaternion, at: Vector3) {
+  normal.set(0, 0, 1).applyQuaternion(quaternion);
+  toCamera.copy(eye).sub(at).normalize();
   return normal.dot(toCamera);
 }
 
@@ -90,16 +95,21 @@ export function ReadabilityPass() {
     const eyeHeight = xr ? ((camera as unknown as ArrayCamera).cameras?.[0]?.viewport?.w ?? height) : height;
     const viewHeight = eyeHeight > 0 ? eyeHeight : height;
     const minPx = xr ? MIN_TEXT_PX_XR : MIN_TEXT_PX[tier];
+    // The camera once per frame, and each label's world transform once (one walk up its parents,
+    // not one per getWorld* call): with a hundred labels this was most of the pass's cost.
+    camera.getWorldDirection(forward);
+    eye.setFromMatrixPosition(camera.matrixWorld);
     for (const entry of Array.from(registry)) {
       if (!entry.wanted()) {
         entry.object.visible = false;
         continue;
       }
-      entry.object.getWorldPosition(point);
-      entry.object.getWorldScale(scale);
-      const face = facing(entry.object, camera, point);
+      entry.object.updateWorldMatrix(true, false);
+      entry.object.matrixWorld.decompose(labelAt, worldQuat, scale);
+      const at = labelAt;
+      const face = facing(worldQuat, at);
       // Text seen from behind is mirrored: never shown. At an angle, it counts at its foreshortened size.
-      const px = face <= 0.05 ? 0 : screenPx(camera, viewHeight, point, entry.fontSize * scale.y) * Math.min(1, face + 0.15);
+      const px = face <= 0.05 ? 0 : screenPxFrom(camera, viewHeight, at, entry.fontSize * scale.y) * Math.min(1, face + 0.15);
       entry.object.visible = px >= (xr ? Math.max(minPx, entry.minPx ?? 0) : (entry.minPx ?? minPx));
       entry.object.userData.screenPx = px;
     }
@@ -169,6 +179,9 @@ export const Label = forwardRef<Object3D, LabelProps>(function Label(
       {...textNoFallback}
       {...props}
       ref={(object: Object3D | null) => {
+        // Hidden from the moment it exists: the size check that may show it runs in a later frame,
+        // and a frame can be drawn before the effect below (it once flashed every letter of a new word).
+        if (object && object !== local.current) object.visible = false;
         local.current = object;
         if (typeof ref === "function") ref(object);
         else if (ref) ref.current = object;

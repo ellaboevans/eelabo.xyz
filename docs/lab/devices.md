@@ -15,6 +15,23 @@ Three things are **not** proven here and need real hardware: Firefox (it could n
 on this machine), Look on a real phone, and VR in a real headset. The checklist at the end
 says exactly what to do for each.
 
+## Changed on 22 December 2026
+
+- **Phones get the classic lab only.** A phone (by user agent, or a touch screen under 600 px
+  on its short side) has no way into 3D: `capability.ts` now counts `phone` with `no-webgl2` as
+  a reason that rules 3D out, and the page says "The 3D lab is made for bigger screens. Open
+  this page on a laptop, desktop or tablet to explore it in 3D." Tablets still get 3D. On the
+  android and iphone projects the 3D tests are skipped, and D11 checks the phone behaviour, even
+  for a visitor who chose a 3D mode before. The phone rows and the manual checks M3 to M9 below
+  describe the lab before this change.
+- **The stations rail and the station panel can be collapsed,** from toggles at the two ends of
+  the top bar. The rail shrinks to its numbered stops (a stop's name shows beside it on hover or
+  focus); the panel to a spine with the station's name, which opens it again on a click. The 3D
+  view grows into the room. The choice is kept in this browser (`lab:panes`).
+- **VR without a headset is no longer offered in development.** The Quest 3 emulator only loads
+  with `?xr=emulate` on localhost, and then inside the 3D view's stage, so the top bar and the
+  panels stay usable. Without a headset, VR Preview is the VR view, as on the live site.
+
 ## What each device gets
 
 The lab decides three things from the device, once, when the page loads
@@ -129,3 +146,27 @@ hand. Each takes a minute or two; tick them here when done.
 
 For HTTPS on your own network, run `npx next dev --experimental-https` and open the
 `https://<your-computer's-address>:3000/lab` it prints.
+
+**23 December 2026: VR is always listed; music.** VR is in the view switcher on every
+device that gets the 3D view. Without a headset it's marked unavailable (`aria-disabled`,
+with a description) and choosing it says "VR needs a headset. Open this page in your
+headset's browser, such as a Meta Quest's." On localhost in development the Quest 3
+emulator is on again by default (`?xr=off` turns it off), drawn inside the stage at half
+resolution, with its controls (headset panel, both controller panels, toolbar) fitted to
+the stage and scaled down to 55% when it's small, so they follow the drawers and window size. Music: see the radio note below.
+
+**23 December 2026: the radio.** "Music" in the top bar opens a player with two tabs.
+Browse has a search box and 49 stations in six groups: four picks (Lo-Fi, Afro, Top on
+Audius, Lab Loops, the last made in code and offline) and 45 Audius genre charts. Search
+asks Audius for songs, artists and playlists as you type (after a 280 ms pause, older
+answers dropped, kept 5 minutes), re-ranks songs by match and plays, shows only artists
+whose name fits, matches stations locally ("dnb", "study", "naija"), keeps five recent
+searches, and plays the top song on Enter; Esc clears the box before it closes the panel.
+A mini player under Browse keeps play, pause and next in reach. Playing shows the song. It has cover art, the artist credited and linked to Audius as
+Audius asks, seek, previous and next, volume and mute, an Up next list, and Media Session
+(media keys, lock screen). Nothing loads until the panel opens; the station list is fetched
+then, so play only waits for audio. Songs are 1.5 to 10 minutes, streamable, at most three
+per artist per station, and titles or tags with explicit words are skipped (Audius has no
+explicit flag). A tone in the Continuum lowers the music while it plays. In a headset the
+wrist menu has Station, Play or Pause and Next song, with the song's name. Closing the 3D
+view stops it. axe: no violations, idle or playing; the page holds 60 frames a second.

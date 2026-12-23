@@ -21,6 +21,18 @@ been measured. The numbers come from `tests/lab/perf.spec.ts` (tests P1 to P4), 
 Measured on Chromium, WebKit, an Android phone, an iPhone and an iPad (the last three
 emulated). Firefox was not run; see [a11y.md](./a11y.md).
 
+## Pointer rays (22 December 2026)
+
+Each bay is one clickable group, so every pointer test against it (hover in the Tour, the gaze
+in VR Preview, a controller's ray in VR) walked every triangle inside it. Now only the bay's
+walls, parts with their own pointer handlers and gaze targets stop a ray
+(`_3d/raycast-prune.tsx`); the gaze casts again only when the view has moved, or five times a
+second while it's still; and the label readability pass reads the camera once a frame and each
+label's transform once. Profiled in VR Preview at the Continuum (high tier, 2× pixel ratio,
+four seconds of turning on an Apple Silicon Mac), JavaScript time fell from about 745 ms to
+about 450 ms, and triangle tests no longer appear in the profile. Draw calls and triangles
+drawn are unchanged.
+
 ## What can and cannot be measured here
 
 The suite runs in headless desktop builds of each browser engine on one machine, with the
@@ -173,3 +185,9 @@ the numbers do not move.
   least 11 to 13 CSS pixels tall on screen (20 pixels in a headset), which removes most of the
   draw calls of the stations the camera is not at.
 - **In VR the tier is capped at medium** and the session asks the headset for 72 Hz.
+
+**23 December 2026: corridor boards.** Five "Also made here" boards stand across the corridor
+from stations 1 to 5. All their plaster is one mesh and one set of lines; each picture is one
+plane with a 1024px JPEG (about 290 kB for all four); captions are Labels, hidden when too small
+to read. They add 0 to 2 draw calls at any station: the most in one frame is now 101 on Chrome and
+106 on iPad (Orthography, Tour), within the budget of 130. P4 finds no leaks.

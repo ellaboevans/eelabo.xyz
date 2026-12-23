@@ -51,6 +51,9 @@ export async function playToneContour(
   }
   if (ctx.state !== "running") return false;
 
+  // Lower the lab's radio while the tone plays, so it can be heard (radio.ts listens).
+  window.dispatchEvent(new CustomEvent("lab:duck", { detail: TONE_DURATION }));
+
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = "sine";

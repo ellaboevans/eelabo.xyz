@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { checkFocus, resetWalk, type FocusCheck } from "./audit";
-import { currentLayout, currentStation, currentView, opened, openLab, record, settle, shell, stations, stationTitles, views3D, type StationId } from "./helpers";
+import { skipOnPhones, currentLayout, currentStation, currentView, opened, openLab, record, settle, shell, stations, stationTitles, views3D, type StationId } from "./helpers";
 
 /**
  * The keyboard script in docs/lab/a11y.md, run for real. Every tab stop must
@@ -352,6 +352,7 @@ for (const view of ["classic", "tour"] as const) {
 /* ------------------------------------------------------------------------ */
 
 test("K5 Mode switches from the keyboard keep focus, and Esc steps back one level at a time", async ({ page }, info) => {
+  skipOnPhones(info);
   test.setTimeout(600_000);
   const problems: Problem[] = [];
   const log: string[] = [];
@@ -545,6 +546,8 @@ test("K7 VR Preview: the arrow keys look around; Enter selects what the reticle 
   await page.keyboard.press("Space");
   await expect(dwell).toBeChecked();
   await page.keyboard.press("Escape");
+  // The dialog fades out before it closes, and hands focus back to Comfort; then on to the view.
+  await expect(page.getByRole("dialog", { name: "Comfort" })).toBeHidden();
   await view.focus();
   await aim();
   await expect(page).toHaveURL(/at=findings/, { timeout: 60_000 });

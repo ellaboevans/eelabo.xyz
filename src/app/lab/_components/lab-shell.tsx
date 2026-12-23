@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from "react";
-import { detectCapability, type Capability, type ClassicReason } from "../_lib/capability";
+import { detectCapability, HARD_REASONS, type Capability, type SoftReason } from "../_lib/capability";
 import { stations } from "../_lib/stations";
 import { parseStation, stationIndex, useLab } from "../_lib/store";
 import { StationUrlSync } from "../_lib/use-station-nav";
@@ -21,6 +21,7 @@ import { LIVE_KEY, loadComfort, readStoredView, startingMode, storage, VIEW_KEY 
 import { pointerLockReleasedAt } from "../_3d/immersive/fx";
 import { PROBE } from "../_lib/probe";
 import type { FailReason, Lab3DProps } from "../_3d/lab-3d";
+import { ShowcaseDialog } from "./made-here";
 
 /**
  * The lab's two views. The classic lab is server-rendered and always on the page.
@@ -36,6 +37,8 @@ const FAILED_KEY = "lab:3d-failed";
 const STATUS_ID = "lab-view-status";
 /** If the 3D lab hasn't drawn its first frame by then, stay classic. */
 const LOAD_TIMEOUT_MS = 20_000;
+/** How long the 3D view takes to fade out when leaving it; matches dialog.lab-3d[data-leaving] in globals.css. */
+const LEAVE_MS = 220;
 
 const failureMessage: Record<Failure, string> = {
   "context-lost": "The 3D view stopped because the browser lost its graphics context, so you’re back in the classic lab.",
@@ -43,7 +46,7 @@ const failureMessage: Record<Failure, string> = {
   timeout: "The 3D view took too long to load, so here is the classic lab.",
 };
 
-const reasonText: Record<Exclude<ClassicReason, "no-webgl2">, string> = {
+const reasonText: Record<SoftReason, string> = {
   "reduced-motion": "Reduce Motion is on",
   "save-data": "Data Saver is on",
   "low-memory": "this device has little memory",
@@ -172,18 +175,43 @@ export default function LabShell({ children }: { children: ReactNode }) {
     setMode("loading");
   }, [setMode]);
 
+  /**
+   * Leaving on purpose: the 3D view fades out over the classic lab (already scrolled to the
+   * station, so nothing jumps afterwards), then closes. A failure, or Reduce Motion, closes it at once.
+   */
+  const leaving = useRef(false);
+  const fadeToClassic = useCallback(
+    (index: number | null) => {
+      const el = dialog.current;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!el?.open || reduce) {
+        toClassic(index);
+        return;
+      }
+      if (leaving.current) return;
+      leaving.current = true;
+      if (index !== null) document.getElementById(stations[index].id)?.scrollIntoView({ block: "start", behavior: "instant" });
+      el.dataset.leaving = "true";
+      window.setTimeout(() => {
+        leaving.current = false;
+        toClassic(index);
+      }, LEAVE_MS);
+    },
+    [toClassic],
+  );
+
   /** Leave 3D for the classic lab, opened at the station the visitor was at. */
   const exit = useCallback(() => {
     storage("local")?.setItem(VIEW_KEY, "classic");
     setAutoClassic(false);
-    toClassic(stationIndex(useLab.getState().station));
-  }, [toClassic]);
+    fadeToClassic(stationIndex(useLab.getState().station));
+  }, [fadeToClassic]);
 
   const cancel = useCallback(() => {
     storage("local")?.setItem(VIEW_KEY, "classic");
     setAutoClassic(false);
-    toClassic(null);
-  }, [toClassic]);
+    fadeToClassic(null);
+  }, [fadeToClassic]);
 
   // Back in classic after leaving 3D: open the classic lab at the station the visitor was at.
   useEffect(() => {
@@ -267,6 +295,7 @@ export default function LabShell({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <StationUrlSync />
       </Suspense>
+      <ShowcaseDialog />
       {mode !== "classic" && (
         <dialog
           ref={dialog}
@@ -302,7 +331,7 @@ export function LabViewSwitch() {
   if (!shell) return null;
   const { capability, autoClassic, message, enter3D, cancel } = shell;
 
-  const soft = capability?.reasons.filter((r): r is Exclude<ClassicReason, "no-webgl2"> => r !== "no-webgl2") ?? [];
+  const soft = capability?.reasons.filter((r): r is SoftReason => !HARD_REASONS.includes(r)) ?? [];
   let line: ReactNode = null;
   if (capability?.canRun3D && mode !== "3d") {
     // One button for both states, so keyboard focus stays on it while the 3D view loads
@@ -323,7 +352,11 @@ export function LabViewSwitch() {
       </>
     );
   } else if (capability && mode === "classic") {
-    line = <span>The 3D lab needs WebGL2, which this browser doesn’t offer.</span>;
+    line = !capability.reasons.includes("no-webgl2") && capability.reasons.includes("phone") ? (
+      <span>The 3D lab is made for bigger screens. Open this page on a laptop, desktop or tablet to explore it in 3D.</span>
+    ) : (
+      <span>The 3D lab needs WebGL2, which this browser doesn’t offer.</span>
+    );
   }
 
   return (

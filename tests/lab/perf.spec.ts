@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import zlib from "node:zlib";
-import { chooseView, opened, openLab, record, settle, stations, stationTitles, views3D } from "./helpers";
+import { skipOnPhones, chooseView, opened, openLab, record, settle, stations, stationTitles, views3D } from "./helpers";
 
 /**
  * Performance. What can be measured in a headless browser is measured here:
@@ -51,6 +51,7 @@ function trackScripts(page: Page) {
 }
 
 test("P1 what each view downloads, and that nothing is fetched from another site", async ({ page }, info) => {
+  skipOnPhones(info);
   test.setTimeout(720_000);
   const scripts = trackScripts(page);
   await openLab(page, "classic");

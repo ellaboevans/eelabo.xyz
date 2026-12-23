@@ -11,12 +11,17 @@ import { Project } from "@/lib/constants/data";
 interface ProjectDialogProps {
   project: Project | null;
   onClose: () => void;
+  /**
+   * Where to render it. Defaults to <body>; inside an open modal <dialog> (the 3D lab)
+   * pass that dialog, or the page under it is inert and the project can't be reached.
+   */
+  container?: Element | null;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
-export default function ProjectDialog({ project, onClose }: ProjectDialogProps) {
+export default function ProjectDialog({ project, onClose, container }: ProjectDialogProps) {
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -266,6 +271,6 @@ export default function ProjectDialog({ project, onClose }: ProjectDialogProps) 
         </motion.div>
       )}
     </AnimatePresence>,
-    document.body,
+    container ?? document.body,
   );
 }

@@ -15,6 +15,8 @@ import { firstPerson } from "./immersive/first-person";
 import { markGaze } from "./immersive/gaze";
 import { Label } from "./label";
 import { INK, MUTED } from "./theme";
+import { RaycastPrune } from "./raycast-prune";
+import type { Group } from "three";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -79,6 +81,8 @@ export function Building({
 
   // Titles report when their glyphs are laid out, so the first frame shows them.
   const synced = useRef(new Set<string>());
+  /** The bay groups, for the raycast pruning (see raycast-prune.tsx). */
+  const bayRefs = useRef<(Group | null)[]>([]);
   const sync = (key: string) => () => {
     synced.current.add(key);
     if (synced.current.size === stations.length * 2) onTitlesReady();
@@ -114,8 +118,16 @@ export function Building({
         const { position, rotationY } = bay.title;
         const wall = wallTitle(station);
         return (
-          <group key={station.id} ref={(g) => markGaze(g, { kind: "bay", index: i })} {...pointerHandlers(i)}>
-            <mesh geometry={bayGeometries[i]} material={plaster} />
+          <group
+            key={station.id}
+            ref={(g) => {
+              markGaze(g, { kind: "bay", index: i });
+              bayRefs.current[i] = g;
+            }}
+            {...pointerHandlers(i)}
+          >
+            {/* The walls stop pointer rays; the exhibit's own decoration doesn't (raycast-prune.tsx). */}
+            <mesh geometry={bayGeometries[i]} material={plaster} userData={{ hit: true }} />
             <ExhibitSlot
               station={station}
               bay={bay}
@@ -153,6 +165,7 @@ export function Building({
         );
       })}
       <InkEdges positions={edges} />
+      <RaycastPrune roots={bayRefs} />
     </group>
   );
 }

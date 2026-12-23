@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { detectCapability, type Tier } from "../../_lib/capability";
 import { useLab } from "../../_lib/store";
 import { detectViewSupport, LIVE_KEY, storage, VIEW_KEY, type ViewMode } from "../../_lib/view-mode";
-import type { ViewChoice } from "../ui/mode-switcher";
+import { VR_NEEDS_HEADSET, type ViewChoice } from "../ui/mode-switcher";
 import { recenter, requestMotion, startMotion } from "./device-orientation";
 import { blink } from "./fx";
 import { useVRSupported, xrStore } from "./vr";
@@ -135,6 +135,10 @@ export function useViewModes({ reduceMotion, onExit }: { reduceMotion: boolean; 
         return;
       }
       if (choice === "vr") {
+        if (!useLab.getState().support?.vr) {
+          notice(VR_NEEDS_HEADSET);
+          return;
+        }
         xrStore
           .enterVR()
           .then((session) => {

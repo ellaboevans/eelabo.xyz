@@ -12,8 +12,19 @@ export type Tier = "high" | "medium" | "low";
 export type DeviceClass = "phone" | "tablet" | "desktop";
 export type GpuClass = "discrete" | "integrated" | "software" | "unknown";
 
-/** Why a visitor starts in the classic lab. Only `no-webgl2` rules 3D out. */
-export type ClassicReason = "no-webgl2" | "reduced-motion" | "save-data" | "low-memory";
+/**
+ * Why a visitor starts in the classic lab. `no-webgl2` and `phone` rule 3D out
+ * (see HARD_REASONS); the others only mean it doesn't start there.
+ */
+export type ClassicReason = "no-webgl2" | "phone" | "reduced-motion" | "save-data" | "low-memory";
+
+/**
+ * Reasons there is no way into 3D at all. Phones always get the classic lab: a
+ * phone screen is too small for the 3D lab to do its job well, and the classic
+ * page carries everything it does.
+ */
+export const HARD_REASONS: readonly ClassicReason[] = ["no-webgl2", "phone"];
+export type SoftReason = Exclude<ClassicReason, "no-webgl2" | "phone">;
 
 export interface Signals {
   webgl2: boolean;
@@ -31,7 +42,7 @@ export interface Capability extends Signals {
   /** The view to start in when the visitor hasn't chosen one. */
   view: View;
   reasons: ClassicReason[];
-  /** False only without WebGL2: the visitor can still choose 3D for the other reasons. */
+  /** False without WebGL2 and on phones: the visitor can still choose 3D for the other reasons. */
   canRun3D: boolean;
   tier: Tier;
 }
@@ -41,12 +52,13 @@ export const DPR_CAP: Record<Tier, number> = { high: 2, medium: 1.5, low: 1.25 }
 
 export const lowerTier = (tier: Tier): Tier => (tier === "high" ? "medium" : "low");
 
-export function chooseView(s: Pick<Signals, "webgl2" | "reducedMotion" | "saveData" | "deviceMemory">): {
+export function chooseView(s: Pick<Signals, "webgl2" | "reducedMotion" | "saveData" | "deviceMemory"> & Partial<Pick<Signals, "device">>): {
   view: View;
   reasons: ClassicReason[];
 } {
   const reasons: ClassicReason[] = [];
   if (!s.webgl2) reasons.push("no-webgl2");
+  if (s.device === "phone") reasons.push("phone");
   if (s.reducedMotion) reasons.push("reduced-motion");
   if (s.saveData) reasons.push("save-data");
   if (s.deviceMemory !== null && s.deviceMemory <= 2) reasons.push("low-memory");
@@ -149,7 +161,7 @@ export function readSignals(): Signals {
 
 export function decide(signals: Signals): Capability {
   const { view, reasons } = chooseView(signals);
-  return { ...signals, view, reasons, canRun3D: signals.webgl2, tier: startingTier(signals) };
+  return { ...signals, view, reasons, canRun3D: !reasons.some((r) => HARD_REASONS.includes(r)), tier: startingTier(signals) };
 }
 
 let cached: Capability | null = null;

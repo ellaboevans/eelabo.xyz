@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   BoxGeometry,
@@ -395,6 +395,16 @@ function WordLetters({
   const root = useRef<Group>(null);
   const live = useRef({ current, ipa, reduceMotion });
   live.current = { current, ipa, reduceMotion };
+  const invalidate = useThree((s) => s.invalidate);
+
+  // The view only draws when asked. Becoming the word on show (or the IPA being turned on or off)
+  // happens in a React commit after the frame that was asked for, so ask for one more: without
+  // it a newly chosen word stayed undrawn, the old one gone, until something else moved.
+  useLayoutEffect(() => {
+    // Lay the letters out now, so the very next frame shows this word (no blank frame between words).
+    update.current();
+    invalidate();
+  }, [current, ipa, invalidate]);
 
   // Two letter slots per column: the letter before the step and the one after.
   const slots = useMemo(
@@ -421,7 +431,14 @@ function WordLetters({
     }
   };
 
-  useFrame(() => {
+  /** Places and shows the letters for the marker's position. Returns whether what's shown changed. */
+  const update = useRef<() => boolean>(() => false);
+  update.current = () => {
+    let changed = false;
+    const setShown = (k: number, n: number, value: boolean) => {
+      if (shown.current[k][n] !== value) changed = true;
+      shown.current[k][n] = value;
+    };
     const s = Math.min(Math.max(progress.current ?? 0, 0), plan.steps.length);
     const j = Math.min(Math.floor(s), plan.steps.length - 1);
     let p = s - j;
@@ -435,22 +452,32 @@ function WordLetters({
         if (!g) return;
         const show = live.current.current && k === j;
         if (!show) {
-          shown.current[k][n] = false;
+          setShown(k, n, false);
           return;
         }
         const col = st[slot.c];
         const q = col.order < 0 ? 0 : flipProgress(col.order, count, p);
         g.position.x = (col.xFrom + (col.xTo - col.xFrom) * eased) * WORD_SIZE;
         if (slot.side === "from") {
-          shown.current[k][n] = q < 0.5;
+          setShown(k, n, q < 0.5);
           g.rotation.x = q * Math.PI;
         } else {
-          shown.current[k][n] = q >= 0.5;
+          setShown(k, n, q >= 0.5);
           g.rotation.x = -(1 - q) * Math.PI;
         }
       });
     });
-    ipaShown.current = live.current.current && live.current.ipa ? j + (p >= 0.5 ? 1 : 0) : -1;
+    const ipaNow = live.current.current && live.current.ipa ? j + (p >= 0.5 ? 1 : 0) : -1;
+    if (ipaNow !== ipaShown.current) changed = true;
+    ipaShown.current = ipaNow;
+    return changed;
+  };
+
+  // Which letters are legible is decided by the ReadabilityPass, which can run before this in a
+  // frame (this word mounts later than it). If this frame changed what's shown, draw one more,
+  // so the last frame of a change shows its final letters rather than the ones before.
+  useFrame(() => {
+    if (update.current()) invalidate();
   });
 
   return (

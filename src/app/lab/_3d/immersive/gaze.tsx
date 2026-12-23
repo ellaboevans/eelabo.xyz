@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { createRayPointer } from "@pmndrs/pointer-events";
-import type { Object3D } from "three";
+import { Matrix4, type Object3D } from "three";
 import { stationIndex, useLab } from "../../_lib/store";
 import { useComfort } from "../../_lib/view-mode";
 import { useMotion } from "../motion";
@@ -40,6 +40,9 @@ function gazeTargetOf(object: Object3D | undefined): { object: Object3D; target:
 }
 
 
+/** While the view is still, the gaze ray is cast again this often (ms). */
+const REFRESH_MS = 200;
+
 export function Gaze({ dwellEnabled }: { /** Dwell selects (VR Preview); otherwise only clicks and keys do. */ dwellEnabled: boolean }) {
   const scene = useThree((s) => s.scene);
   const gl = useThree((s) => s.gl);
@@ -53,6 +56,8 @@ export function Gaze({ dwellEnabled }: { /** Dwell selects (VR Preview); otherwi
 
   /** What the gaze rests on and since when, and what it last selected (not chosen again until the gaze leaves it). */
   const dwell = useRef<{ object: Object3D | null; since: number; done: Object3D | null }>({ object: null, since: 0, done: null });
+  /** Where the camera was at the last ray test, and when: the ray is cast again only once the view moves, or every REFRESH_MS. */
+  const aimed = useRef({ matrix: new Matrix4(), at: -Infinity });
   const counting = useRef(false);
 
   // The ring and bay of the station you're at would take you nowhere.
@@ -113,9 +118,16 @@ export function Gaze({ dwellEnabled }: { /** Dwell selects (VR Preview); otherwi
     };
   }, [pointer, motion]);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const now = performance.now();
-    pointer.move(scene, { timeStamp: now });
+    // Casting the ray is the costly part. While the view is still, what it hits only changes
+    // if the scene does (a panel growing a row), so a few times a second is enough then.
+    const a = aimed.current;
+    if (!a.matrix.equals(camera.matrixWorld) || now - a.at >= REFRESH_MS) {
+      a.matrix.copy(camera.matrixWorld);
+      a.at = now;
+      pointer.move(scene, { timeStamp: now });
+    }
     const hit = gazeTargetOf(pointer.getIntersection()?.object);
     const d = dwell.current;
     const on = hit !== null && eligible(hit.target);

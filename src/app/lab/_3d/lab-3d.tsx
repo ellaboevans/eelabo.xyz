@@ -50,6 +50,14 @@ import { useViewModes } from "./immersive/use-view-modes";
 import { PROBE } from "../_lib/probe";
 import { ShortcutsDialog, type ShortcutsHandle } from "./ui/shortcuts-dialog";
 import { BayTooltip } from "./ui/bay-tooltip";
+import { loadPanes, PaneToggle, usePanePhase, usePanes } from "./ui/panes";
+import { SyncResize } from "./sync-resize";
+import { ShowcaseBoards } from "./showcase-boards";
+import { useRadio } from "../_lib/radio";
+
+const RAIL_ID = "lab-rail";
+const PANEL_ID = "lab-panel";
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export type FailReason = "context-lost" | "error";
 
@@ -106,6 +114,13 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
   const { viewMode, vr, choose, motionOn, motionStop, recenter } = useViewModes({ reduceMotion, onExit });
   const comfort = useRef<ComfortHandle>(null);
   const exhibitMotion = useComfort((s) => s.exhibitMotion);
+  const railCollapsed = usePanes((s) => s.railCollapsed);
+  const panelCollapsed = usePanes((s) => s.panelCollapsed);
+  const setRailCollapsed = usePanes((s) => s.setRailCollapsed);
+  const setPanelCollapsed = usePanes((s) => s.setPanelCollapsed);
+  useEffect(() => loadPanes(), []);
+  // The music is part of the 3D view: closing it stops the loop.
+  useEffect(() => () => useRadio.getState().stop(), []);
   /** The 3D view's instructions show when it takes keyboard focus, until the first key or until focus leaves. */
   const [helpShown, setHelpShown] = useState(false);
 
@@ -153,7 +168,9 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
     const station = stations[index];
     setAnnouncement(`Station ${station.order} of ${stations.length}: ${station.title}`);
     if (panelScroll.current) panelScroll.current.scrollTop = 0;
-    if (arrival.source !== "canvas" && arrival.source !== "walk") heading.current?.focus({ preventScroll: true });
+    // A collapsed panel has no heading to show: focus stays where the move came from.
+    const collapsed = usePanes.getState().panelCollapsed && useLab.getState().layout !== "sheet";
+    if (arrival.source !== "canvas" && arrival.source !== "walk" && !collapsed) heading.current?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrival.id, visible]);
 
@@ -234,10 +251,21 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
     firstPerson.walkTo?.(e.point);
   }, []);
 
-  const modes = availableModes(support, vr);
+  const modes = availableModes(support);
   const firstPersonMode = viewMode === "walk" || viewMode === "preview" ? viewMode : null;
 
   const headingEl = <PanelHeading index={index} headingRef={heading} />;
+  const hasRail = layout === "rail";
+  const hasPanel = layout !== "sheet";
+  const railShut = hasRail && railCollapsed;
+  const panelShut = hasPanel && panelCollapsed;
+  const railPhase = usePanePhase(railShut);
+  const panelPhase = usePanePhase(panelShut);
+  /** Opens a collapsed panel and puts focus on its heading once it's shown. */
+  const openPanel = () => {
+    setPanelCollapsed(false);
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+  };
   const bar = (variant: "rail" | "row") => <StationBar variant={variant} current={index} onGo={onGoUi} />;
 
   return (
@@ -245,6 +273,8 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
       className="lab-3d-shell"
       data-layout={layout}
       data-view={viewMode}
+      data-rail={railPhase}
+      data-panel={panelPhase}
       // On phones the 3D view ends where the sheet's peek begins, so the sheet at rest never covers it.
       style={{ ["--lab-peek" as string]: layout === "sheet" ? `${peekHeight}px` : "0px" }}
     >
@@ -253,20 +283,45 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
         className="lab-skip"
         onClick={(e) => {
           e.preventDefault();
-          heading.current?.focus();
+          if (panelShut) openPanel();
+          else heading.current?.focus();
         }}
       >
         Skip to station panel
       </a>
 
       <header className="lab-topbar">
+        {hasRail && (
+          <PaneToggle
+            side="left"
+            collapsed={railCollapsed}
+            label="stations"
+            controls={RAIL_ID}
+            onToggle={() => setRailCollapsed(!railCollapsed)}
+          />
+        )}
         <p className="lab-topbar-title m-0 text-[14px] font-medium">
           <span className="max-[479px]:hidden">{labName.replace(/Lab$/, "")}</span>Lab
         </p>
-        <ModeSwitcher current={viewMode} modes={modes} onChoose={choose} onComfort={openComfort} onShortcuts={openShortcuts} />
+        <ModeSwitcher current={viewMode} modes={modes} vrReady={vr === true} onChoose={choose} onComfort={openComfort} onShortcuts={openShortcuts} />
+        {hasPanel && (
+          <span className="lab-topbar-end">
+            <PaneToggle
+              side="right"
+              collapsed={panelCollapsed}
+              label="station panel"
+              controls={PANEL_ID}
+              onToggle={() => (panelCollapsed ? openPanel() : setPanelCollapsed(true))}
+            />
+          </span>
+        )}
       </header>
 
-      {layout === "rail" && <div className="lab-rail-area">{bar("rail")}</div>}
+      {hasRail && (
+        <div className="lab-rail-area" id={RAIL_ID} data-phase={railPhase}>
+          {bar("rail")}
+        </div>
+      )}
 
       {layout === "sheet" ? (
         <BottomSheet
@@ -284,15 +339,27 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
         </BottomSheet>
       ) : (
         <section
+          id={PANEL_ID}
           aria-labelledby={PANEL_TITLE_ID}
           className="lab-side-panel"
+          data-phase={panelPhase}
           ref={(el) => {
             panelScroll.current = el;
           }}
         >
-          {layout === "side" && bar("row")}
-          {headingEl}
-          <PanelBody index={index} />
+          {/* Hidden rather than unmounted while collapsed, so the tools keep what was typed or chosen. */}
+          <div className="lab-panel-content" hidden={panelPhase === "closed"} inert={panelShut || undefined}>
+            {layout === "side" && bar("row")}
+            {headingEl}
+            <PanelBody index={index} />
+          </div>
+          {panelPhase === "closed" && (
+            // For the pointer: the whole spine opens the panel. The keyboard has the toggle in the top bar.
+            <div className="lab-panel-spine" aria-hidden="true" onClick={openPanel}>
+              <span className="lab-stop-num">{pad(stations[index].order)}</span>
+              <span>{stations[index].title}</span>
+            </div>
+          )}
         </section>
       )}
 
@@ -363,6 +430,7 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
                     onSelect={onChooseStation}
                   />
                   <InkLine visible={visible} reduceMotion={reduceMotion} />
+                  <ShowcaseBoards />
                   <Shadows key={tier} tier={tier} />
                   {viewMode === "walk" && <FloorTargets onPoint={onFloorPoint} />}
                   {viewMode === "preview" && (
@@ -377,6 +445,7 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
                   <ReadyGate ready={titlesReady} onReady={handleReady} />
                   {/* After the camera rig and the exhibits, so it judges each frame's final positions. */}
                   <ReadabilityPass />
+                  <SyncResize />
                 </Suspense>
                 {/* The camera: the Tour's rig (Look turns it with the device), eye height for Walk and VR Preview, the headset in VR. */}
                 {(viewMode === "tour" || viewMode === "look") && (

@@ -1,5 +1,6 @@
 import { labManifesto } from "@/lib/constants/lab-data";
 import StartTour from "./start-tour";
+import { MadeHere } from "./made-here";
 import { Panel, Block } from "./ui";
 
 /** Station 1: the lab's mission, its focus areas, and the way into the tour. */
@@ -22,6 +23,8 @@ export default function FoyerPanel() {
       </Block>
 
       <StartTour />
+
+      <MadeHere />
     </Panel>
   );
 }

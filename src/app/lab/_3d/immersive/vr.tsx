@@ -20,7 +20,8 @@ import { bayAt, nearestStandable, slide, standingSpot, WALK_SPEED } from "./walk
  * session asks for 72 Hz, and only the features VR needs are requested.
  *
  * On localhost in development, IWER emulates a Meta Quest 3 when no headset is
- * there (see injectDevEmulator). The store's own `emulate` option is off: in
+ * there (see injectDevEmulator); ?xr=off turns that off. On the live site,
+ * without a headset, VR is shown but explains that it needs one. The store's own `emulate` option is off: in
  * @pmndrs/xr 6.6.32 it calls IWER 2.9's installRuntime() without
  * `forceInstall`, so in Chrome, which always has a navigator.xr, it skips itself.
  *
@@ -30,8 +31,14 @@ import { bayAt, nearestStandable, slide, standingSpot, WALK_SPEED } from "./walk
  * with the left thumbstick is a setting, off by default, with a vignette.
  */
 
+/** Set once the development emulator is installed: it then draws at half resolution. */
+let emulated = false;
+
 export const xrStore = createXRStore({
   emulate: false,
+  // The emulator draws both eyes of a Quest 3 into a laptop's window, about 4 million pixels a
+  // frame at full resolution, which made it stutter. Half is plenty to try VR; a headset keeps its own.
+  frameBufferScaling: () => (emulated ? 0.5 : undefined),
   offerSession: false,
   enterGrantedSession: false,
   // 72 Hz where the headset offers it (Quest 3 offers 72, 80, 90, 120), else the lowest rate above it.
@@ -58,13 +65,16 @@ export const xrStore = createXRStore({
 /**
  * Development only, on localhost: when no headset can start immersive-vr,
  * install IWER's emulated Meta Quest 3 (with its controls overlay) over the
- * browser's own WebXR, so VR can be tried without a headset. Production builds
- * never reach the imports.
+ * browser's own WebXR, so VR can be tried without a headset. ?xr=off skips it,
+ * to see the lab as a visitor without a headset does. It draws at half
+ * resolution (see frameBufferScaling) and inside the stage, so the top bar and
+ * panels stay usable. Production builds never reach the imports.
  */
 let emulatorRequested = false;
 async function injectDevEmulator(): Promise<boolean> {
   if (process.env.NODE_ENV !== "development" || emulatorRequested) return false;
   if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") return false;
+  if (new URLSearchParams(window.location.search).get("xr") === "off") return false;
   emulatorRequested = true;
   const xr = (navigator as Navigator & { xr?: XRSystem }).xr;
   const native = (await xr?.isSessionSupported("immersive-vr").catch(() => false)) ?? false;
@@ -72,20 +82,25 @@ async function injectDevEmulator(): Promise<boolean> {
   const [{ XRDevice, metaQuest3 }, { DevUI }] = await Promise.all([import("iwer"), import("@iwer/devui")]);
   const device = new XRDevice(metaQuest3);
   device.installRuntime({ forceInstall: true });
+  emulated = true;
   device.installDevUI(DevUI);
   // IWER shows the emulated headset by moving the canvas into its own full-screen
   // container in <body>, which the 3D view's modal dialog (in the top layer)
-  // would cover. Move that container into the dialog for the session; IWER puts
-  // the canvas back where it was when the session ends.
+  // would cover. Move that container into the stage for the session, sized to it,
+  // so the top bar and the panels stay in view and usable; `contain` makes its
+  // fixed-position control panels sit inside the stage too. IWER puts the canvas
+  // back where it was when the session ends.
   xrStore.subscribe((state, prev) => {
     if (!state.session || prev.session) return;
     let tries = 0;
     const adopt = () => {
       const canvas = document.querySelector<HTMLCanvasElement>("canvas[data-engine]");
-      const dialog = document.querySelector("dialog.lab-3d");
+      const stage = document.querySelector<HTMLElement>("dialog.lab-3d .lab-stage");
       const container = canvas?.parentElement;
-      if (canvas && dialog && container && !dialog.contains(container) && container.parentElement === document.body) {
-        dialog.appendChild(container);
+      if (canvas && stage && container && !stage.contains(container) && container.parentElement === document.body) {
+        Object.assign(container.style, { position: "absolute", inset: "0", width: "auto", height: "auto", zIndex: "5", contain: "layout paint" });
+        stage.appendChild(container);
+        fitControls(container, canvas);
         return;
       }
       if (++tries < 60) requestAnimationFrame(adopt);
@@ -93,6 +108,43 @@ async function injectDevEmulator(): Promise<boolean> {
     requestAnimationFrame(adopt);
   });
   return true;
+}
+
+/**
+ * IWER's controls (the headset panel, both controller panels and the toolbar)
+ * live in one layer it sizes to the whole window (100vw by 100vh). Inside the
+ * stage that layer is clipped, so the right controller ended up under the side
+ * panel and the left one ran off the bottom. Fit the layer to the stage instead,
+ * and scale it down when the stage is small, so both controllers stay in view
+ * and usable whatever the layout: drawers open or closed, any window size.
+ */
+function fitControls(container: HTMLElement, canvas: HTMLCanvasElement) {
+  const layer = () => Array.from(container.children).find((el): el is HTMLElement => el !== canvas && el instanceof HTMLElement);
+  const fit = () => {
+    const el = layer();
+    if (!el) return;
+    const { width, height } = container.getBoundingClientRect();
+    // The controls are laid out for about 1100 by 860 pixels; below that, shrink them (not below 55%).
+    const scale = Math.max(0.55, Math.min(1, width / 1100, height / 860));
+    const set = (name: string, value: string) => el.style.setProperty(name, value, "important");
+    set("width", `${width / scale}px`);
+    set("height", `${height / scale}px`);
+    set("top", "50%");
+    set("left", "50%");
+    set("transform", `translate(-50%, -50%) scale(${scale})`);
+  };
+  fit();
+  const resize = new ResizeObserver(fit);
+  resize.observe(container);
+  // IWER may rebuild its layer; fit the new one too.
+  const added = new MutationObserver(fit);
+  added.observe(container, { childList: true });
+  const ended = xrStore.subscribe((state) => {
+    if (state.session) return;
+    resize.disconnect();
+    added.disconnect();
+    ended();
+  });
 }
 
 /** Whether this browser can start an immersive-vr session. Undefined until it has answered. */
