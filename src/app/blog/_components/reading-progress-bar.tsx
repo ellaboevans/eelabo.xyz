@@ -32,7 +32,7 @@ export default function ReadingProgressBar({ readTime = 0 }: ReadingProgressBarP
       }
     };
 
-    window.addEventListener("scroll", updateReadingProgress);
+    window.addEventListener("scroll", updateReadingProgress, { passive: true });
 
     updateReadingProgress();
 
@@ -56,12 +56,14 @@ export default function ReadingProgressBar({ readTime = 0 }: ReadingProgressBarP
                 y: 10,
                 transition: { duration: 0.3 },
               }}
-              className="bg-black/40 backdrop-blur-xs outline shadow-sm outline-white/20 rounded-full px-4 py-1 flex items-center"
+              className="reading-pill rounded-full px-4 py-1 flex items-center text-sm text-(--foreground)"
             >
               <div className="flex items-center gap-1">
                 <Icon icon="heroicons:clock" className="w-3.5 h-3.5" />
                 <span>{timeLeft} min left</span>
-                {readingProgress > 2 && <span className="">• {Math.round(readingProgress)} %</span>}
+                {readingProgress > 2 && (
+                  <span className="tabular-nums text-(--body)">· {Math.round(readingProgress)}%</span>
+                )}
               </div>
             </motion.div>
 
@@ -74,12 +76,12 @@ export default function ReadingProgressBar({ readTime = 0 }: ReadingProgressBarP
                 transition: { duration: 0.3 },
               }}
               onClick={handleDismiss}
-              className="p-1.5 bg-black/40 outline outline-white/20 rounded-full transition-colors shadow-sm backdrop-blur-xs"
+              className="reading-pill p-1.5 rounded-full text-(--foreground)"
               aria-label="Close reading progress indicator"
             >
               <Icon
                 icon="heroicons:x-mark"
-                className="w-3.5 h-3.5 text-stone-800 dark:text-stone-200"
+                className="w-3.5 h-3.5"
               />
             </motion.button>
           </div>
