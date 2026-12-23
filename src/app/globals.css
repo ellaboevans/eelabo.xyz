@@ -2630,3 +2630,25 @@ dialog.lab-shortcuts[data-closing]::backdrop {
     animation: none;
   }
 }
+
+/* Reading progress pill on blog posts: near-solid light glass so the text
+   stays readable over dark images, bright images and plain page alike. */
+.reading-pill {
+  background: rgb(252 252 252 / 0.9);
+  border: 1px solid rgb(17 17 17 / 0.1);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 6px 20px -6px rgb(0 0 0 / 0.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+button.reading-pill {
+  transition: background-color 0.2s ease;
+}
+button.reading-pill:hover {
+  background: rgb(240 240 240 / 0.95);
+}
+button.reading-pill:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
