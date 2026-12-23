@@ -16,6 +16,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { XR } from "@react-three/xr";
 import { labContact, labName } from "@/lib/constants/lab-data";
@@ -300,6 +301,13 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
             onToggle={() => setRailCollapsed(!railCollapsed)}
           />
         )}
+        {/* The way back to the rest of the site (the 3D view covers its header). */}
+        <Link href="/" className="lab-home" aria-label="Back to elabo.me">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="lab-home-text">elabo.me</span>
+        </Link>
         <p className="lab-topbar-title m-0 text-[14px] font-medium">
           <span className="max-[479px]:hidden">{labName.replace(/Lab$/, "")}</span>Lab
         </p>

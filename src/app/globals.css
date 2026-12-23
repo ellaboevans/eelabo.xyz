@@ -1105,6 +1105,47 @@ html:has(dialog.lab-3d[open]) {
   font-weight: 500;
 }
 
+/* Back to the site, at the start of the top bar; a hairline parts it from the title. */
+.lab-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 8px 0 4px;
+  margin-right: -6px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.lab-home:hover {
+  color: var(--foreground);
+  background: #f3f3f3;
+}
+.lab-home + .lab-topbar-title {
+  padding-left: 14px;
+  border-left: 1px solid var(--hairline);
+}
+.lab-topbar-title {
+  white-space: nowrap;
+}
+/* Below desktop the bar is tight: the arrow alone (its name stays "Back to elabo.me"). */
+@media (max-width: 1023px) {
+  .lab-home {
+    padding: 0 6px;
+    margin-right: -12px;
+  }
+  .lab-home-text {
+    display: none;
+  }
+  .lab-home + .lab-topbar-title {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
 /* The pane toggles sit at the two ends of the top bar, so they never move. */
 .lab-topbar-end {
   margin-left: auto;
