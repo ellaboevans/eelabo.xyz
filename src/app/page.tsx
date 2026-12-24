@@ -10,6 +10,7 @@ import { getContributionCalendar, getGitHubProfile, GITHUB_USERNAME } from "@/li
 import ContributionGraph from "@/components/contribution-graph";
 import GitHubHovercard from "@/components/github-hovercard";
 import RetroRing from "@/components/retro-ring";
+import ThreadClimber from "@/components/thread-climber";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Software Engineer & Researcher - Evans Elabo",
@@ -219,6 +220,8 @@ export default async function Home() {
           for running snippets.
         </p>
       </Section>
+
+      <ThreadClimber />
     </div>
   );
 }

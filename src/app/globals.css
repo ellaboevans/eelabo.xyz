@@ -2652,3 +2652,60 @@ button.reading-pill:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* The home page's climber (lib/climber): a layer over the whole document, so it
+   scrolls with the text. Above the page, below anything that opens over it. */
+.climber {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 15;
+  fill: none;
+  stroke: var(--foreground);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.climber-rope {
+  stroke-width: 0.9;
+  opacity: 0.8;
+}
+.climber-knot {
+  fill: var(--background);
+  stroke-width: 0.9;
+}
+.climber-limb {
+  stroke-width: 1.5;
+}
+.climber-torso {
+  stroke-width: 2.6;
+}
+.climber-head {
+  fill: var(--foreground);
+  stroke: none;
+}
+.climber-eye {
+  fill: var(--background);
+  stroke: none;
+}
+/* Its scarf wears the flag's colours, like the one beside the signature. */
+.climber-scarf {
+  stroke-width: 1.8;
+}
+.climber-scarf-0 {
+  stroke: #ce1126;
+}
+.climber-scarf-1 {
+  stroke: #fcd116;
+}
+.climber-scarf-2 {
+  stroke: #006b3f;
+}
+@media print {
+  .climber {
+    display: none;
+  }
+}
