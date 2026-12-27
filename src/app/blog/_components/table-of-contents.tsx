@@ -82,7 +82,7 @@ export default function TableOfContents() {
   return (
     <div
       data-tts-ignore
-      className="my-6 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/40 p-4 transition-all"
+      className="my-6 rounded-xl border border-(--hairline) bg-(--surface-subtle) p-4 transition-all"
     >
       <button
         type="button"
@@ -90,18 +90,18 @@ export default function TableOfContents() {
         className="w-full flex items-center justify-between text-left cursor-pointer focus:outline-none"
         aria-expanded={isOpen}
       >
-        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
-          <Icon icon="ph:list-dashes-bold" className="w-4 h-4 text-amber-500" />
+        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-(--body)">
+          <Icon icon="ph:list-dashes-bold" className="w-4 h-4 text-(--foreground)" />
           Table of Contents ({headings.length})
         </span>
         <Icon
           icon={isOpen ? "ph:caret-up-bold" : "ph:caret-down-bold"}
-          className="w-3.5 h-3.5 text-stone-400 transition-transform"
+          className="w-3.5 h-3.5 text-(--muted) transition-transform"
         />
       </button>
 
       {isOpen && (
-        <nav className="mt-3 pt-3 border-t border-stone-200/60 dark:border-stone-800/60">
+        <nav className="mt-3 pt-3 border-t border-(--hairline)">
           <ul className="space-y-1.5 text-xs m-0 p-0 list-none">
             {headings.map((heading) => {
               const isActive = activeId === heading.id;
@@ -115,8 +115,8 @@ export default function TableOfContents() {
                     onClick={() => scrollToHeading(heading.id)}
                     className={`block w-full text-left py-1 px-2 rounded-md transition-colors cursor-pointer truncate ${
                       isActive
-                        ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold"
-                        : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800/50"
+                        ? "bg-(--surface-hover) text-(--foreground) font-semibold"
+                        : "text-(--muted) hover:text-(--foreground) hover:bg-(--surface-hover)"
                     }`}
                   >
                     {heading.text}

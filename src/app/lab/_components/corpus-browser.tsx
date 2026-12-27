@@ -80,7 +80,7 @@ export default function CorpusBrowser() {
           ref={readerRef}
           tabIndex={-1}
           aria-labelledby={`${searchId}-reader`}
-          className="flex flex-col gap-2 p-4 rounded-md border border-(--control-line) bg-white outline-none focus-visible:ring-2 focus-visible:ring-(--foreground)"
+          className="flex flex-col gap-2 p-4 rounded-md border border-(--control-line) bg-(--surface) outline-none focus-visible:ring-2 focus-visible:ring-(--foreground)"
         >
           <div className="flex justify-between items-baseline gap-3">
             <h4 id={`${searchId}-reader`} className="m-0 text-[13px] font-medium text-(--foreground)">
@@ -117,7 +117,7 @@ export default function CorpusBrowser() {
           onChange={(e) => setBridge({ query: e.target.value })}
           onFocus={revealOnFocus}
           placeholder="e.g. gyima, market, dey"
-          className={`hit-min w-full rounded-md border border-(--control-line) bg-white px-3 py-1.5 text-[14px] text-(--foreground) placeholder:text-(--muted) ${langText}`}
+          className={`hit-min w-full rounded-md border border-(--control-line) bg-(--surface) px-3 py-1.5 text-[14px] text-(--foreground) placeholder:text-(--muted) ${langText}`}
         />
       </div>
       <ChoiceGroup label="Variety" options={filterOptions} value={bridge.variety} onChange={(variety) => setBridge({ variety })} />

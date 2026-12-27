@@ -26,20 +26,20 @@ export default function Playground() {
           return (
             <li
               key={item.name}
-              className="pb-4 border-b border-dashed border-stone-300 dark:border-stone-700"
+              className="pb-4 border-b border-dashed border-(--hairline)"
             >
               <Link href={item.path} className="group block">
                 <span className="flex items-center">
                   <Icon
                     icon={"uiw:d-arrow-right"}
-                    className="transition-all duration-300 w-0 overflow-hidden opacity-0 transform -translate-x-4 group-hover:w-5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-amber-500"
+                    className="transition-all duration-300 w-0 overflow-hidden opacity-0 transform -translate-x-4 group-hover:w-5 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-(--foreground)"
                   />
-                  <h2 className="flex-1 font-semibold group-hover:!text-amber-500 transition-all duration-300 group-hover:translate-x-1 group-hover:dark:text-stone-200">
+                  <h2 className="flex-1 font-semibold transition-all duration-300 group-hover:translate-x-1">
                     {item.name}
                   </h2>
                 </span>
 
-                <p className="group-hover:text-stone-800 dark:group-hover:text-stone-300 transition-colors duration-300">
+                <p className="text-(--body) group-hover:text-(--foreground) transition-colors duration-300">
                   {item.description}
                 </p>
               </Link>

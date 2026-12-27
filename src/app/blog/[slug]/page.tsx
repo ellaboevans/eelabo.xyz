@@ -170,18 +170,18 @@ export default async function BlogPage({
 
       <ReadingProgressBar readTime={readTime} />
       <article
-        className="w-full mt-10 prose max-w-none prose-headings:mt-6 prose-img:rounded-lg prose-img:w-full prose-headings:font-semibold prose-headings:text-stone-600 prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-h5:text-lg prose-h6:text-lg dark:prose-headings:text-white
-        prose-img:h-auto prose-p:text-stone-700 dark:prose-li:text-stone-300 prose-strong:text-inherit prose-li:text-stone-700 dark:prose-p:text-stone-300 prose-img:object-cover prose-img:object-center dark:prose-a:text-stone-300"
+        className="w-full mt-10 prose max-w-none prose-headings:mt-6 prose-img:rounded-lg prose-img:w-full prose-headings:font-semibold prose-headings:text-(--foreground) prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-h5:text-lg prose-h6:text-lg
+        prose-img:h-auto prose-p:text-(--body) prose-li:text-(--body) prose-strong:text-(--foreground) prose-a:text-(--foreground) prose-code:text-(--foreground) prose-blockquote:text-(--body) prose-blockquote:border-(--link-line) prose-hr:border-(--hairline) prose-th:text-(--foreground) prose-td:text-(--body) prose-img:object-cover prose-img:object-center"
       >
         <Back />
         <h1 className="leading-10! font-extrabold">{title}</h1>
         <div data-tts-ignore className="flex text-xs sm:text-sm items-center gap-2 justify-between">
           <section className="flex items-center gap-2">
-            <p className="text-stone-700  my-0!">{format(createdAt, "MMMM d, yyyy")}</p>
-            <p className="text-stone-700 my-0!">•</p>
+            <p className="text-(--muted)  my-0!">{format(createdAt, "MMMM d, yyyy")}</p>
+            <p className="text-(--muted) my-0!">•</p>
             <p className=" my-0!">{readTime} min read</p>
           </section>
-          <p data-tts-ignore className="text-stone-700 hidden sm:block my-0!">
+          <p data-tts-ignore className="text-(--muted) hidden sm:block my-0!">
             Updated{" "}
             {formatDistanceToNow(updatedAt, {
               addSuffix: true,

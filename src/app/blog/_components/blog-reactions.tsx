@@ -9,7 +9,7 @@ type BlogReactionsProps = {
 export default function BlogReactions({ slug }: Readonly<BlogReactionsProps>) {
   return (
     <div className="flex flex-wrap items-center gap-6 py-6">
-      <span className="text-sm text-stone-500 dark:text-stone-400">
+      <span className="text-sm text-(--muted)">
         React to this post:
       </span>
       <div className="flex items-center gap-4">

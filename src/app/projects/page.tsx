@@ -28,7 +28,7 @@ export default function ProjectsPage() {
       </div>
 
       <h1 className="text-4xl pb-1 font-bold mt-8">Projects</h1>
-      <p className="dark:text-stone-400 text-stone-500 mt-2">
+      <p className="text-(--muted) mt-2">
         A collection of projects I&apos;ve built, from production applications to open-source
         developer tools. Each represents a unique challenge, architectural decision, and learning
         experience.
@@ -37,19 +37,19 @@ export default function ProjectsPage() {
       {/* Interactive Projects Directory */}
       <ProjectsView projects={projects} />
 
-      <section className="mt-14 p-6 rounded-xl border border-dashed border-stone-300 dark:border-stone-800 text-center">
-        <p className="text-stone-600 dark:text-stone-400">
+      <section className="mt-14 p-6 rounded-xl border border-dashed border-(--control-line) text-center">
+        <p className="text-(--body)">
           Want to see more experiments? Check out my{" "}
           <a
             href="https://github.com/ellaboevans"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-amber-500 hover:underline font-medium"
+            className="text-(--foreground) underline decoration-(--link-line) underline-offset-4 hover:decoration-(--foreground) font-medium"
           >
             GitHub profile
           </a>{" "}
           or{" "}
-          <Link href="/playground" className="text-amber-500 hover:underline font-medium">
+          <Link href="/playground" className="text-(--foreground) underline decoration-(--link-line) underline-offset-4 hover:decoration-(--foreground) font-medium">
             explore SmallWorld
           </Link>{" "}
           for interactive playgrounds.

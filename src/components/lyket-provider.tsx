@@ -19,10 +19,10 @@ export default function LyketProvider({ children }: Readonly<LyketProviderProps>
       apiKey={apiKey}
       theme={{
         colors: {
-          primary: "#f59e0b", // amber-500
-          text: "#78716c", // stone-500
-          highlight: "#fef3c7", // amber-100
-          icon: "#f59e0b",
+          primary: "var(--foreground)",
+          text: "var(--muted)",
+          highlight: "var(--surface-hover)",
+          icon: "var(--foreground)",
           background: "transparent",
         },
       }}

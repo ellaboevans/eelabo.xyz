@@ -174,7 +174,7 @@ export function DevHud() {
   return (
     <dl
       aria-hidden="true"
-      className="absolute left-4 top-14 z-10 m-0 grid grid-cols-[auto_auto] gap-x-3 px-2.5 py-2 rounded-md border border-(--hairline) bg-white/90 font-mono text-[11px] leading-[1.6] text-(--foreground) pointer-events-none"
+      className="absolute left-4 top-14 z-10 m-0 grid grid-cols-[auto_auto] gap-x-3 px-2.5 py-2 rounded-md border border-(--hairline) bg-(--surface)/90 font-mono text-[11px] leading-[1.6] text-(--foreground) pointer-events-none"
     >
       {rows.map(([k, v]) => (
         <div key={k} className="contents">

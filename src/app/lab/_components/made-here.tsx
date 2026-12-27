@@ -19,7 +19,7 @@ export function MadeHere() {
             <button
               type="button"
               onClick={() => setOpen(item.id)}
-              className="w-full text-left flex flex-col gap-0.5 px-3 py-2.5 rounded-md border border-(--control-line) bg-white hover:border-(--foreground) cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-(--foreground) focus-visible:ring-offset-2"
+              className="w-full text-left flex flex-col gap-0.5 px-3 py-2.5 rounded-md border border-(--control-line) bg-(--surface) hover:border-(--foreground) cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-(--foreground) focus-visible:ring-offset-2"
             >
               <span className="font-medium text-(--foreground)">{item.project.name}</span>
               <span className="text-[13px] text-(--body)">{item.line}</span>

@@ -70,24 +70,24 @@ export default function PasswordGenerator() {
               }}
               placeholder="Type your password..."
               aria-label="Password"
-              className="w-full px-4 py-2 bg-transparent rounded text-stone-900 border dark:border-stone-400 dark:text-stone-100 focus:outline-none dark:focus:ring-1 dark:focus:ring-amber-400 transition-colors"
+              className="w-full px-4 py-2 bg-transparent rounded text-(--foreground) border border-(--field-line) focus:outline-none focus:ring-1 focus:ring-(--foreground) transition-colors"
             />
             <button
               onClick={() => copyToClipBoard(password)}
               disabled={!password}
-              className="absolute top-1/2 right-2 -translate-y-1/2 text-sm text-amber-500 hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 rounded disabled:text-stone-600 disabled:cursor-not-allowed px-1"
+              className="absolute top-1/2 right-2 -translate-y-1/2 text-sm text-(--foreground) hover:opacity-70 focus:outline-none focus:ring-2 focus:ring-(--foreground) rounded disabled:text-(--muted) disabled:cursor-not-allowed px-1"
             >
               {copied ? "Copied!" : "Copy"}
             </button>
           </div>
           <button
             onClick={generatePassword}
-            className="font-normal hover:cursor-pointer hover:underline text-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded px-1"
+            className="font-normal hover:cursor-pointer hover:underline text-(--foreground) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--foreground) rounded px-1"
           >
             Generate
           </button>
         </div>
-        <div className="w-full h-2 bg-white/40 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-(--surface-hover) rounded-full overflow-hidden">
           <div
             className={`h-full transition-all duration-500 ${
               strength === 0

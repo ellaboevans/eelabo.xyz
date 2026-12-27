@@ -13,7 +13,7 @@ import { useMotion } from "../motion";
 import { setMoving } from "../moving";
 import { useHover } from "../hover";
 import { wasDrag } from "../pointer";
-import { INK, MUTED, PLASTER_ROUGHNESS } from "../theme";
+import { CARD as CARD_COLOUR, CARD_DIM, INK, MUTED, PLASTER_ROUGHNESS } from "../theme";
 import { timeScale } from "../dev-time";
 import { useCloseUp, useExhibitFrame } from "./frame";
 import { useSolid } from "./geometry";
@@ -133,12 +133,12 @@ function Cards({
   const progress = useRef<number[]>(spots.map((s) => (s.sample.id === open ? 1 : 0)));
 
   const geometry = useMemo(() => new BoxGeometry(CARD.w, CARD.h, CARD.t).translate(0, CARD.h / 2, 0), []);
-  // Lit cards are unlit white: brighter than any plaster in the room. Dimmed ones are a shade of grey.
+  // Lit cards are unlit card white: brighter than any plaster in the room. Dimmed ones are a shade of grey.
   const materials = useMemo(
     () => ({
-      lit: new MeshBasicMaterial({ color: "#ffffff", polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+      lit: new MeshBasicMaterial({ color: CARD_COLOUR, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
       dim: new MeshStandardMaterial({
-        color: "#c9c7c2",
+        color: CARD_DIM,
         roughness: PLASTER_ROUGHNESS,
         polygonOffset: true,
         polygonOffsetFactor: 1,
@@ -300,7 +300,7 @@ function ReadingDesk({
   }, []);
   const doc = useMemo(() => {
     const g = new BoxGeometry(DOC.w, 0.006, DOC.d);
-    return { geometry: g, edges: geometryEdges(g), material: new MeshBasicMaterial({ color: "#ffffff" }) };
+    return { geometry: g, edges: geometryEdges(g), material: new MeshBasicMaterial({ color: CARD_COLOUR }) };
   }, []);
   useEffect(
     () => () => {

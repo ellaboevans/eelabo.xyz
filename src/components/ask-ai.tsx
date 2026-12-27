@@ -70,7 +70,7 @@ export default function AskAi({ prompt }: Readonly<{ prompt: string }>) {
               title={a.name}
               aria-label={`${a.name} (opens in a new tab)`}
               onClick={() => copy(a.name, a.copyNote)}
-              className="grid place-items-center w-8 h-8 rounded-md text-(--muted) hover:text-(--foreground) hover:bg-black/[0.05] transition-colors"
+              className="grid place-items-center w-8 h-8 rounded-md text-(--muted) hover:text-(--foreground) hover:bg-(--surface-hover) transition-colors"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
                 <path d={a.path} />

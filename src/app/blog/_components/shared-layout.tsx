@@ -64,7 +64,7 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
         <div className="relative flex-1">
           <Icon
             icon="ph:magnifying-glass-bold"
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-(--muted) pointer-events-none"
           />
           <input
             type="text"
@@ -72,13 +72,13 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search essays by title, topic, or keyword..."
             aria-label="Search posts"
-            className="w-full pl-9 pr-9 py-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
+            className="w-full pl-9 pr-9 py-2 rounded-xl border border-(--hairline) bg-(--surface) text-sm text-(--foreground) placeholder:text-(--muted) focus:outline-none focus:ring-2 focus:ring-(--foreground) transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-(--muted) hover:text-(--foreground) cursor-pointer"
               aria-label="Clear search"
             >
               <Icon icon="ph:x-circle-fill" className="w-4 h-4" />
@@ -87,13 +87,13 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
         </div>
 
         {/* View mode toggle */}
-        <div className="flex items-center gap-1 self-end sm:self-center bg-stone-100 dark:bg-stone-800/80 p-1 rounded-lg border border-stone-200/60 dark:border-stone-700/60">
+        <div className="flex items-center gap-1 self-end sm:self-center bg-(--surface-subtle) p-1 rounded-lg border border-(--hairline)">
           <button
             type="button"
             className={`${
               view === "grid"
-                ? "bg-white dark:bg-stone-700 text-amber-500 shadow-xs"
-                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+                ? "bg-(--surface) text-(--foreground) shadow-xs"
+                : "text-(--muted) hover:text-(--foreground)"
             } transition-all duration-200 rounded-md p-1.5 cursor-pointer`}
             onClick={() => setView("grid")}
             aria-label="Grid view"
@@ -105,8 +105,8 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
             type="button"
             className={`${
               view === "list"
-                ? "bg-white dark:bg-stone-700 text-amber-500 shadow-xs"
-                : "text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+                ? "bg-(--surface) text-(--foreground) shadow-xs"
+                : "text-(--muted) hover:text-(--foreground)"
             } transition-all duration-200 rounded-md p-1.5 cursor-pointer`}
             onClick={() => setView("list")}
             aria-label="List view"
@@ -119,7 +119,7 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
 
       {/* Topic Tag Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-3 mb-4 scrollbar-none">
-        <span className="text-xs text-stone-400 font-medium mr-1 shrink-0">Topics:</span>
+        <span className="text-xs text-(--muted) font-medium mr-1 shrink-0">Topics:</span>
         {tags.map((tag) => {
           const isSelected = selectedTag === tag;
           return (
@@ -129,8 +129,8 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
               onClick={() => setSelectedTag(tag)}
               className={`shrink-0 text-xs px-2.5 py-1 rounded-lg font-medium transition-all duration-200 cursor-pointer ${
                 isSelected
-                  ? "bg-amber-500 text-white font-semibold shadow-xs"
-                  : "bg-stone-100 dark:bg-stone-800/70 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-800"
+                  ? "bg-(--foreground) text-(--background) font-semibold shadow-xs"
+                  : "bg-(--surface-hover) text-(--body) hover:text-(--foreground)"
               }`}
             >
               {tag}
@@ -141,7 +141,7 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
 
       {/* Results Count / Reset */}
       {(searchQuery || selectedTag !== "All") && (
-        <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-4 px-1">
+        <div className="flex items-center justify-between text-xs text-(--muted) mb-4 px-1">
           <span>
             Showing {filteredPosts.length} of {posts.length} articles
           </span>
@@ -151,7 +151,7 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
               setSearchQuery("");
               setSelectedTag("All");
             }}
-            className="text-amber-500 hover:underline font-medium cursor-pointer"
+            className="text-(--foreground) hover:underline font-medium cursor-pointer"
           >
             Reset filters
           </button>
@@ -160,15 +160,15 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
 
       {/* Empty State */}
       {filteredPosts.length === 0 ? (
-        <div className="text-center py-12 px-4 rounded-xl border border-dashed border-stone-200 dark:border-stone-800 my-4">
+        <div className="text-center py-12 px-4 rounded-xl border border-dashed border-(--hairline) my-4">
           <Icon
             icon="ph:newspaper-clipping-bold"
-            className="w-10 h-10 text-stone-300 dark:text-stone-600 mx-auto mb-3"
+            className="w-10 h-10 text-(--muted) mx-auto mb-3"
           />
-          <p className="text-stone-700 dark:text-stone-300 font-medium mb-1">
+          <p className="text-(--foreground) font-medium mb-1">
             No articles match your criteria
           </p>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mb-4">
+          <p className="text-xs text-(--muted) mb-4">
             Try adjusting your search query or topic filter.
           </p>
           <button
@@ -177,7 +177,7 @@ export default function BlogView({ posts }: { posts: ContentMetadata[] }) {
               setSearchQuery("");
               setSelectedTag("All");
             }}
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition-colors"
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-transparent bg-(--surface-hover) text-(--foreground) hover:border-(--control-line) transition-colors"
           >
             Clear all filters
           </button>

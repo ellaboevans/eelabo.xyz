@@ -2,6 +2,7 @@
 @plugin "@tailwindcss/typography";
 
 :root {
+  color-scheme: light;
   --background: #fcfcfc;
   --foreground: #111111;
   --body: #4a4a4a;
@@ -19,6 +20,55 @@
   --ok: #15803d;
   /* Outline for fields and sliders: 3.4:1 on paper, enough to see the control. */
   --control-line: #8a8a8a;
+  --surface: #ffffff;
+  --surface-hover: #f3f3f3;
+  --surface-subtle: #f7f7f7;
+  --field-line: #949494;
+  --button-hover: #333333;
+  --error-surface: #fef3f2;
+  --error-line: #f1c4c0;
+  --error-text: #912018;
+  --shimmer: #f6f6f6;
+  --scrim: rgba(17, 17, 17, 0.28);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --background: #121212;
+  --foreground: #f5f5f5;
+  --body: #c4c4c4;
+  --muted: #9a9a9a;
+  --hairline: #262626;
+  --link-line: #5c5c5c;
+  --accent: #f5f5f5;
+  --focus-ring: 2px solid #f5f5f5;
+  --error: #f87171;
+  --warning: #fb923c;
+  --ok: #4ade80;
+  --control-line: #757575;
+  --surface: #1a1a1a;
+  --surface-hover: #242424;
+  --surface-subtle: #1d1d1d;
+  --field-line: #757575;
+  --button-hover: #d4d4d4;
+  --error-surface: #2a1515;
+  --error-line: #7f1d1d;
+  --error-text: #fca5a5;
+  --shimmer: #242424;
+  --scrim: rgba(0, 0, 0, 0.6);
+  /* Flip the old monochrome accent scales so legacy `amber` accents stay visible on dark. */
+  --color-amber-50: #1a1a1a;
+  --color-amber-100: #1f1f1f;
+  --color-amber-200: #333333;
+  --color-amber-300: #737373;
+  --color-amber-400: #d4d4d4;
+  --color-amber-500: #f5f5f5;
+  --color-amber-600: #f5f5f5;
+  --color-amber-700: #e5e5e5;
+  --color-amber-800: #f5f5f5;
+  --color-amber-900: #f5f5f5;
+  --color-amber-950: #f5f5f5;
+  --color-stone-400: #a3a3a3;
 }
 
 /* Monochrome: the old accent colours now resolve to greys, and amber (the old
@@ -55,11 +105,6 @@
   outline: var(--focus-ring);
   outline-offset: 3px;
   border-radius: 2px;
-}
-
-.dark ::selection {
-  background-color: var(--background);
-  color: var(--foreground);
 }
 
 ::selection {
@@ -206,26 +251,32 @@ h6 {
 }
 
 .good-to-know {
-  @apply border-l-2 text-sm px-4 py-2 border-stone-300 bg-stone-100/10  dark:border-stone-200 dark:bg-stone-50/5;
+  @apply border-l-2 text-sm px-4 py-2;
+  border-color: var(--control-line);
+  background: var(--surface-subtle);
 }
 
 .info {
-  @apply bg-blue-50 my-4 p-2 border-l-blue-300 border-l-2   border-blue-300 dark:border-blue-900 dark:bg-blue-950/40;
+  @apply my-4 p-2 border-l-2;
+  border-color: var(--link-line);
+  background: var(--surface-subtle);
 }
 
 .info > h2,
 .info > h3 {
-  @apply text-blue-400;
+  color: var(--foreground);
 }
 
 .warning {
-  @apply my-4 p-4  border-l-red-300 border-l-2 bg-red-50 dark:bg-[#3D2323] border-red-300  dark:border-red-300;
+  @apply my-4 p-4 border-l-2;
+  border-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
 }
 
 .warning > h1,
 .warning > h2,
 .warning > h3 {
-  @apply dark:text-red-300 text-red-500;
+  color: var(--warning);
 }
 
 /* Code block styling */
@@ -239,13 +290,11 @@ code {
 
 /* Ensure proper contrast in dark mode */
 .dark pre {
-  /* background-color: rgb(28 25 23); */
-  color: rgb(245 245 244);
+  color: var(--foreground);
 }
 
 .dark code {
-  /* background-color: rgb(41 37 36); */
-  color: rgb(245 245 244);
+  color: var(--foreground);
 }
 
 /* Page entrance */
@@ -470,13 +519,14 @@ code {
   gap: 14px;
   padding: 18px;
   border-radius: 16px;
-  background: #ffffff;
-  color: #111111;
+  background: var(--surface);
+  color: var(--foreground);
   font-size: 13px;
   line-height: 1.45;
   text-align: left;
-  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 2px 4px -1px rgba(17, 17, 17, 0.05),
-    0 16px 40px -12px rgba(17, 17, 17, 0.22);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 2px 4px -1px color-mix(in srgb, var(--foreground) 5%, transparent),
+    0 16px 40px -12px color-mix(in srgb, var(--foreground) 22%, transparent);
   opacity: 0;
   visibility: hidden;
   filter: blur(4px);
@@ -519,7 +569,9 @@ code {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px #ffffff, 0 0 0 4px rgba(17, 17, 17, 0.08);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 4px color-mix(in srgb, var(--foreground) 8%, transparent);
 }
 .gh-hc-names {
   display: flex;
@@ -527,23 +579,23 @@ code {
   gap: 1px;
   min-width: 0;
   flex: 1;
-  color: #6b6b6b;
+  color: var(--muted);
 }
 .gh-hc-names b {
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: #111111;
+  color: var(--foreground);
 }
 .gh-hc-mark {
   flex: none;
   align-self: flex-start;
-  fill: #111111;
+  fill: var(--foreground);
   opacity: 0.85;
 }
 .gh-hc-bio {
   font-size: 14px;
-  color: #333333;
+  color: var(--body);
 }
 .gh-hc-chips {
   display: flex;
@@ -556,8 +608,8 @@ code {
   gap: 5px;
   padding: 3px 9px 3px 7px;
   border-radius: 999px;
-  background: #f3f3f3;
-  color: #4a4a4a;
+  background: var(--surface-hover);
+  color: var(--body);
   font-size: 12px;
 }
 .gh-hc-chips svg {
@@ -569,7 +621,7 @@ code {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border-radius: 12px;
-  background: #f7f7f7;
+  background: var(--surface-subtle);
 }
 .gh-hc-stats > span {
   display: flex;
@@ -578,18 +630,18 @@ code {
   padding: 10px 12px;
 }
 .gh-hc-stats > span + span {
-  box-shadow: inset 1px 0 0 #e6e6e6;
+  box-shadow: inset 1px 0 0 var(--hairline);
 }
 .gh-hc-stats b {
   font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  color: #111111;
+  color: var(--foreground);
 }
 .gh-hc-stats > span > span {
   font-size: 11.5px;
-  color: #5c5c5c;
+  color: var(--muted);
 }
 @media (max-width: 420px) {
   .gh-hc-card {
@@ -637,7 +689,7 @@ code {
   height: 12px;
   margin-top: 4px;
   border-radius: 2px;
-  box-shadow: 0 0 0 0.5px rgba(17, 17, 17, 0.18);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--foreground) 18%, transparent);
   transform-origin: 0 50%;
   animation: flag-unfurl 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--signed) both,
     flag-wave 1.4s ease-in-out calc(var(--signed) + 0.45s) 2;
@@ -858,7 +910,7 @@ html:has(dialog.lab-3d[open]) {
 .lab-segmented button {
   padding: 3px 10px;
   border: 1px solid var(--hairline);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--body);
   font-size: 13px;
   line-height: 1.5;
@@ -936,7 +988,7 @@ html:has(dialog.lab-3d[open]) {
   background: var(--background);
 }
 .lab-rail a:hover {
-  background: #f3f3f3;
+  background: var(--surface-hover);
   color: var(--foreground);
 }
 .lab-rail a[aria-current="step"] {
@@ -970,7 +1022,7 @@ html:has(dialog.lab-3d[open]) {
   height: 36px;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--body);
   text-decoration: none;
 }
@@ -1049,7 +1101,7 @@ html:has(dialog.lab-3d[open]) {
   animation: lab-pane-in 0.16s ease-out both;
 }
 .lab-panel-spine:hover {
-  background: #f6f6f6;
+  background: var(--surface-subtle);
 }
 
 /* Collapsed rail: the ink line and its stops, numbered; a stop's name shows beside it on hover or focus. */
@@ -1124,7 +1176,7 @@ html:has(dialog.lab-3d[open]) {
 }
 .lab-home:hover {
   color: var(--foreground);
-  background: #f3f3f3;
+  background: var(--surface-hover);
 }
 .lab-home + .lab-topbar-title {
   padding-left: 14px;
@@ -1163,7 +1215,7 @@ html:has(dialog.lab-3d[open]) {
   color: var(--body);
 }
 .lab-icon-button.lab-pane-toggle:hover {
-  background: #f3f3f3;
+  background: var(--surface-hover);
   color: var(--foreground);
 }
 .lab-pane-toggle::after {
@@ -1278,7 +1330,7 @@ dialog.lab-3d .lab-canvas:focus-visible {
   white-space: normal;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--body);
   font-size: 12px;
   line-height: 1.5;
@@ -1296,7 +1348,7 @@ dialog.lab-3d .lab-canvas:focus-visible {
   background: var(--background);
   border-top: 1px solid var(--hairline);
   border-radius: 14px 14px 0 0;
-  box-shadow: 0 -10px 30px -20px rgba(17, 17, 17, 0.4);
+  box-shadow: 0 -10px 30px -20px var(--scrim);
   transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
 }
@@ -1316,7 +1368,7 @@ dialog.lab-3d .lab-canvas:focus-visible {
   height: 4px;
   margin: 2px auto 0;
   border-radius: 2px;
-  background: #c9c9c9;
+  background: var(--link-line);
   cursor: grab;
 }
 .lab-sheet-body {
@@ -1339,7 +1391,7 @@ dialog.lab-3d .lab-canvas:focus-visible {
   height: 32px;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--foreground);
   cursor: pointer;
 }
@@ -1360,13 +1412,13 @@ dialog.lab-3d .lab-canvas:focus-visible {
   padding: 4px 8px;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--foreground);
   font-size: 13px;
   line-height: 1.4;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 6px 18px -10px rgba(17, 17, 17, 0.35);
+  box-shadow: 0 6px 18px -10px var(--scrim);
 }
 
 dialog.lab-shortcuts {
@@ -1382,7 +1434,7 @@ dialog.lab-shortcuts {
   color: var(--foreground);
 }
 dialog.lab-shortcuts::backdrop {
-  background: rgba(17, 17, 17, 0.28);
+  background: var(--scrim);
 }
 /* The shortcuts and comfort dialogs rise in and settle; closing, they fade and sink a little
    first (ui/dialog-motion.ts holds the close until this has played). */
@@ -1433,7 +1485,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: var(--background);
+  background: var(--surface);
 }
 .lab-kbd {
   display: inline-block;
@@ -1442,7 +1494,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 1px 6px;
   border: 1px solid var(--control-line);
   border-radius: 4px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--foreground);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1466,13 +1518,13 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 3px 8px;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--foreground);
   font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 6px 18px -10px rgba(17, 17, 17, 0.35);
+  box-shadow: 0 6px 18px -10px var(--scrim);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -1491,12 +1543,15 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 3px 26px 3px 8px;
   border: 1px solid var(--control-line);
   border-radius: 6px;
-  background: #ffffff
+  background: var(--surface)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23111111' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     no-repeat right 6px center / 14px;
   color: var(--foreground);
   font-size: 13px;
   line-height: 1.4;
+}
+.dark .lab-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23f5f5f5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* Dragging looks around in these modes, so the browser leaves vertical drags to us too. */
@@ -1551,7 +1606,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   stroke-width: 2.5;
 }
 .lab-reticle-track {
-  stroke: rgba(17, 17, 17, 0.35);
+  stroke: color-mix(in srgb, var(--foreground) 35%, transparent);
 }
 .lab-reticle[data-on="true"] .lab-reticle-track {
   stroke: var(--foreground);
@@ -1567,7 +1622,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
 }
 .lab-reticle-dot {
   fill: var(--foreground) !important;
-  stroke: #ffffff !important;
+  stroke: var(--background) !important;
   stroke-width: 1 !important;
 }
 .lab-reticle[data-mode="crosshair"] .lab-reticle-track,
@@ -1592,7 +1647,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 6px 10px;
   border: 1px solid var(--hairline);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.94);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   color: var(--body);
   font-size: 12px;
   line-height: 1.5;
@@ -1613,7 +1668,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 5px 12px;
   border: 1px solid var(--control-line);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--foreground);
   font-size: 13px;
   cursor: pointer;
@@ -1638,7 +1693,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   pointer-events: auto;
 }
 .lab-look .lab-icon-button {
-  background: rgba(255, 255, 255, 0.94);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
 }
 /* Where the hints and the look buttons would meet, the hints take the row above. */
 .lab-immersive:has(.lab-look) .lab-immersive-bar {
@@ -2078,7 +2133,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
 }
 .lab-radio-shimmer {
   display: block;
-  background: linear-gradient(90deg, var(--hairline) 25%, #f6f6f6 50%, var(--hairline) 75%);
+  background: linear-gradient(90deg, var(--hairline) 25%, var(--shimmer) 50%, var(--hairline) 75%);
   background-size: 200% 100%;
   animation: lab-shimmer 1.2s linear infinite;
 }
@@ -2157,7 +2212,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 18px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
 }
 .contact-button {
   display: inline-flex;
@@ -2176,7 +2231,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   transition: background-color 0.15s ease;
 }
 .contact-button:hover {
-  background: #333333;
+  background: var(--button-hover);
 }
 .contact-button:disabled {
   opacity: 0.6;
@@ -2211,9 +2266,9 @@ dialog.lab-shortcuts[data-closing]::backdrop {
 .contact-field textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #949494;
+  border: 1px solid var(--field-line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--foreground);
   font: inherit;
   font-size: 15px;
@@ -2230,7 +2285,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
 }
 .contact-field input:user-invalid,
 .contact-field textarea:user-invalid {
-  border-color: #b42318;
+  border-color: var(--error);
 }
 .contact-submit {
   display: flex;
@@ -2240,10 +2295,10 @@ dialog.lab-shortcuts[data-closing]::backdrop {
 }
 .contact-error {
   padding: 12px 14px;
-  border: 1px solid #f1c4c0;
+  border: 1px solid var(--error-line);
   border-radius: 8px;
-  background: #fef3f2;
-  color: #912018;
+  background: var(--error-surface);
+  color: var(--error-text);
   font-size: 14px;
 }
 .contact-error .u {
@@ -2256,7 +2311,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   padding: 18px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
 }
 .contact-done:focus {
   outline: none;
@@ -2430,10 +2485,10 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   width: 100%;
   aspect-ratio: 4 / 5;
   padding: 0;
-  border: 1px solid rgb(0 0 0 / 0.12);
+  border: 1px solid var(--hairline);
   border-radius: 10px;
   overflow: hidden;
-  background: #fcfcfc;
+  background: var(--background);
   cursor: pointer;
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.06),
@@ -2454,7 +2509,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   content: "";
   position: absolute;
   inset: 0;
-  background: #fcfcfc;
+  background: var(--background);
   opacity: calc((1 - var(--depth)) * 0.42);
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -2468,7 +2523,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   }
 }
 .retro-card:focus-visible {
-  outline: 2px solid #111;
+  outline: 2px solid var(--foreground);
   outline-offset: 3px;
 }
 .retro-card:focus-visible::after {
@@ -2524,7 +2579,7 @@ dialog.lab-shortcuts[data-closing]::backdrop {
   aspect-ratio: 4 / 5;
   border-radius: 12px;
   overflow: hidden;
-  background: #fcfcfc;
+  background: var(--background);
   box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.6);
   touch-action: pan-y;
   transform-origin: center;
@@ -2634,8 +2689,8 @@ dialog.lab-shortcuts[data-closing]::backdrop {
 /* Reading progress pill on blog posts: near-solid light glass so the text
    stays readable over dark images, bright images and plain page alike. */
 .reading-pill {
-  background: rgb(252 252 252 / 0.9);
-  border: 1px solid rgb(17 17 17 / 0.1);
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.06),
     0 6px 20px -6px rgb(0 0 0 / 0.25);
@@ -2646,7 +2701,7 @@ button.reading-pill {
   transition: background-color 0.2s ease;
 }
 button.reading-pill:hover {
-  background: rgb(240 240 240 / 0.95);
+  background: color-mix(in srgb, var(--surface-hover) 95%, transparent);
 }
 button.reading-pill:focus-visible {
   outline: var(--focus-ring);

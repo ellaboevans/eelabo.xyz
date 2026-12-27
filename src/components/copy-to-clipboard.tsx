@@ -19,7 +19,7 @@ export default function CopyToClipboard({ children, className, style, ...props }
     setTimeout(() => setCopied(false), 2000)
   }
   return (
-    <button title='Copy To Clipboard' onClick={handleCopy} {...props} className={`${className} bg-black border-[0.5px] border-amber-50/50 rounded transition-all duration-300 p-2`} style={style}>
+    <button title='Copy To Clipboard' onClick={handleCopy} {...props} className={`${className} bg-(--surface-hover) border-[0.5px] border-(--hairline) text-(--foreground) rounded transition-all duration-300 p-2`} style={style}>
       {copied ? <Icon icon="mdi:check" /> : <Icon icon="mdi:content-copy" />}
     </button>
   );

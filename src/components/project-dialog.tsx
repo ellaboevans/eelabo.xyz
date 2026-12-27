@@ -100,7 +100,7 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.2, 0, 0, 1] }}
-            className="relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-stone-200 bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45)] overflow-hidden"
+            className="relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-(--hairline) bg-(--surface) shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45)] overflow-hidden"
           >
             {/* Close Button */}
             <button
@@ -117,7 +117,7 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
             <div className="overflow-y-auto overscroll-contain">
               {/* Media Banner */}
               {project.image && (
-                <div className="relative aspect-video w-full bg-stone-100 dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800">
+                <div className="relative aspect-video w-full bg-(--surface-subtle) border-b border-(--hairline)">
                   <Image
                     src={project.image}
                     alt={project.title}
@@ -142,18 +142,18 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <h2
                       id="project-dialog-title"
-                      className="text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100"
+                      className="text-2xl font-bold tracking-tight text-(--foreground)"
                     >
                       {project.title}
                     </h2>
                     <div className="flex items-center gap-2">
                       {project.year && (
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-stone-700 font-mono">
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-(--surface-hover) text-(--muted) border border-(--hairline) font-mono">
                           {project.year}
                         </span>
                       )}
                       {project.role && (
-                        <span className="text-xs font-medium text-stone-700">
+                        <span className="text-xs font-medium text-(--body)">
                           {project.role}
                         </span>
                       )}
@@ -165,7 +165,7 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
                     {project.tag.map((t) => (
                       <span
                         key={t}
-                        className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-700"
+                        className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-(--surface-hover) text-(--body)"
                       >
                         {t}
                       </span>
@@ -175,22 +175,22 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
 
                 {/* Full In-Depth Narrative */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-600">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-(--muted)">
                     Project Overview
                   </h3>
-                  <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed">
+                  <p className="text-sm sm:text-base text-(--body) leading-relaxed">
                     {project.longDescription || project.description}
                   </p>
                 </div>
 
                 {/* Highlights */}
                 {project.highlights && project.highlights.length > 0 && (
-                  <div className="space-y-2.5 p-4 rounded-xl bg-stone-50/70 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800/80">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200 flex items-center gap-1.5">
+                  <div className="space-y-2.5 p-4 rounded-xl bg-(--surface-subtle) border border-(--hairline)">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-(--foreground) flex items-center gap-1.5">
                       <Icon icon="ph:check-circle-bold" className="w-4 h-4" aria-hidden="true" />
                       <span>Key Highlights & Engineering Feats</span>
                     </h3>
-                    <ul className="space-y-2 text-xs sm:text-sm text-stone-700">
+                    <ul className="space-y-2 text-xs sm:text-sm text-(--body)">
                       {project.highlights.map((highlight) => (
                         <li key={highlight} className="flex items-start gap-2">
                           <span className="shrink-0 mt-1" aria-hidden="true">•</span>
@@ -203,14 +203,14 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
 
                 {/* Complete Tech Stack */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-600">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-(--muted)">
                     Technologies & Architecture
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {project.stack.map((tech) => (
                       <span
                         key={tech.label}
-                        className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-stone-700/80 font-medium"
+                        className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-(--surface-hover) text-(--body) border border-(--hairline) font-medium"
                       >
                         <Icon icon={tech.icon} className="w-3.5 h-3.5" />
                         {tech.label}
@@ -220,13 +220,13 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
                 </div>
 
                 {/* Action Row */}
-                <div className="flex items-center justify-between gap-3 pt-4 border-t border-stone-200 dark:border-stone-800 flex-wrap">
+                <div className="flex items-center justify-between gap-3 pt-4 border-t border-(--hairline) flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
                     <a
                       href={project.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-stone-900 text-white hover:bg-stone-700 transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-(--foreground) text-(--background) hover:opacity-85 transition-colors"
                     >
                       <span>
                         {project.tag.includes("research") ? "Read Paper & Code" : "Open Live Project"}
@@ -246,7 +246,7 @@ export default function ProjectDialog({ project, onClose, container }: ProjectDi
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-(--hairline) text-(--body) hover:text-(--foreground) hover:bg-(--surface-hover) transition-colors"
                       >
                         <Icon icon="mdi:github" className="w-4 h-4" />
                         <span>Source</span>

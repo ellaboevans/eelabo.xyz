@@ -59,7 +59,7 @@ export default async function Blog() {
             href="/feed.xml"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 px-2.5 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/20 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-semibold text-(--foreground) px-2.5 py-1 rounded-md border border-(--hairline) bg-(--surface-subtle) hover:bg-(--surface-hover) transition-colors"
             title="Subscribe via RSS"
           >
             <Icon icon="ph:rss-simple-bold" className="w-3.5 h-3.5" />
@@ -82,7 +82,7 @@ export default async function Blog() {
     return (
       <div className="max-w-4xl mx-auto py-8 px-4">
         <h1 className="text-3xl font-bold mb-6">Blog Posts</h1>
-        <div className="p-4 bg-red-50 text-red-700 rounded">
+        <div className="p-4 bg-(--error-surface) border border-(--error-line) text-(--error-text) rounded">
           Error loading posts. Please check the console for details.
         </div>
       </div>

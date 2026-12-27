@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
+import { SHADOW } from "./theme";
 import {
   Color,
   Mesh,
@@ -37,7 +38,7 @@ export function ContactShadow({
   far = 1.5,
   blur = 3,
   opacity = 0.6,
-  color = "#111111",
+  color = SHADOW,
 }: {
   position: [number, number, number];
   width: number;

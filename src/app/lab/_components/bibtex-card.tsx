@@ -196,7 +196,7 @@ export default function BibtexCard() {
         <pre
           tabIndex={0}
           aria-label="BibTeX citation"
-          className="m-0 p-3 rounded-md border border-(--hairline) bg-white overflow-x-auto font-mono text-[12px] leading-[1.6] text-(--foreground)"
+          className="m-0 p-3 rounded-md border border-(--hairline) bg-(--surface) overflow-x-auto font-mono text-[12px] leading-[1.6] text-(--foreground)"
         >
           {bibtexData}
         </pre>

@@ -14,11 +14,12 @@
  * panel work the same in all of them.
  */
 
-import { Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { XR } from "@react-three/xr";
+import { useTheme } from "next-themes";
 import { labContact, labName } from "@/lib/constants/lab-data";
 import { stations, type StationId } from "../_lib/stations";
 import { DPR_CAP, lowerTier } from "../_lib/capability";
@@ -33,7 +34,7 @@ import { DevHud, DevProbe } from "./dev-probe";
 import { useHover } from "./hover";
 import { ReadabilityPass } from "./label";
 import { MOVING_LAYER } from "./moving";
-import { PAPER } from "./theme";
+import { PAPER, setLabTheme } from "./theme";
 import { useLabLayout } from "./ui/use-lab-layout";
 import { StationBar } from "./ui/station-bar";
 import { PanelBody, PanelHeading, PANEL_TITLE_ID } from "./ui/station-panel";
@@ -112,6 +113,10 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
   const router = useRouter();
   const support = useLab((s) => s.support);
   const pointerLocked = useLab((s) => s.pointerLocked);
+  const { resolvedTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
+  // Update the palette before any material or light reads it, then remount the scene below.
+  setLabTheme(dark);
   const { viewMode, vr, choose, motionOn, motionStop, recenter } = useViewModes({ reduceMotion, onExit });
   const comfort = useRef<ComfortHandle>(null);
   const exhibitMotion = useComfort((s) => s.exhibitMotion);
@@ -421,62 +426,64 @@ export default function Lab3D({ visible, reduceMotion, hud, onReady, onFail, onE
               canvasCleanup.current = () => canvas.removeEventListener("webglcontextlost", lost);
             }}
           >
-            <color attach="background" args={[PAPER]} />
-            <fog attach="fog" args={[PAPER, 15, 44]} />
+            <color key={`bg-${dark}`} attach="background" args={[PAPER]} />
+            <fog key={`fog-${dark}`} attach="fog" args={[PAPER, 15, 44]} />
             <MotionProvider tier={tier} ready={ready} onSlow={slow}>
               {/* XR is always there, so Enter VR can start a session without rebuilding the scene. */}
               <XR store={xrStore}>
-                <Lights />
-                <Suspense fallback={null}>
-                  <Building
-                    current={index}
-                    tier={tier}
-                    reduceMotion={reduceMotion || !exhibitMotion}
-                    visible={visible}
-                    viewMode={viewMode}
-                    onTitlesReady={() => setTitlesReady(true)}
-                    onSelect={onChooseStation}
-                  />
-                  <InkLine visible={visible} reduceMotion={reduceMotion} />
-                  <ShowcaseBoards />
-                  <Shadows key={tier} tier={tier} />
-                  {viewMode === "walk" && <FloorTargets onPoint={onFloorPoint} />}
-                  {viewMode === "preview" && (
-                    <>
-                      <TeleportRings current={index} onChoose={onChooseStation} />
-                      <Suspense fallback={null}>
-                        <FloatingPanel index={index} onGo={onChooseStation} onContact={onContact} />
-                      </Suspense>
-                    </>
+                <Fragment key={dark ? "dark" : "light"}>
+                  <Lights />
+                  <Suspense fallback={null}>
+                    <Building
+                      current={index}
+                      tier={tier}
+                      reduceMotion={reduceMotion || !exhibitMotion}
+                      visible={visible}
+                      viewMode={viewMode}
+                      onTitlesReady={() => setTitlesReady(true)}
+                      onSelect={onChooseStation}
+                    />
+                    <InkLine visible={visible} reduceMotion={reduceMotion} />
+                    <ShowcaseBoards />
+                    <Shadows key={tier} tier={tier} />
+                    {viewMode === "walk" && <FloorTargets onPoint={onFloorPoint} />}
+                    {viewMode === "preview" && (
+                      <>
+                        <TeleportRings current={index} onChoose={onChooseStation} />
+                        <Suspense fallback={null}>
+                          <FloatingPanel index={index} onGo={onChooseStation} onContact={onContact} />
+                        </Suspense>
+                      </>
+                    )}
+                    <VRWorld index={index} onWalkInto={onWalkInto} onGo={onChooseStation} onContact={onContact} />
+                    <ReadyGate ready={titlesReady} onReady={handleReady} />
+                    {/* After the camera rig and the exhibits, so it judges each frame's final positions. */}
+                    <ReadabilityPass />
+                    <SyncResize />
+                  </Suspense>
+                  {/* The camera: the Tour's rig (Look turns it with the device), eye height for Walk and VR Preview, the headset in VR. */}
+                  {(viewMode === "tour" || viewMode === "look") && (
+                    <CameraRig
+                      index={index}
+                      reduceMotion={reduceMotion}
+                      look={viewMode === "look"}
+                    />
                   )}
-                  <VRWorld index={index} onWalkInto={onWalkInto} onGo={onChooseStation} onContact={onContact} />
-                  <ReadyGate ready={titlesReady} onReady={handleReady} />
-                  {/* After the camera rig and the exhibits, so it judges each frame's final positions. */}
-                  <ReadabilityPass />
-                  <SyncResize />
-                </Suspense>
-                {/* The camera: the Tour's rig (Look turns it with the device), eye height for Walk and VR Preview, the headset in VR. */}
-                {(viewMode === "tour" || viewMode === "look") && (
-                  <CameraRig
-                    index={index}
-                    reduceMotion={reduceMotion}
-                    look={viewMode === "look"}
-                  />
-                )}
-                {firstPersonMode && (
-                  <FirstPersonRig
-                    key={`rig-${firstPersonMode}`}
-                    index={index}
-                    mode={firstPersonMode}
-                    reduceMotion={reduceMotion}
-                    onWalkInto={onWalkInto}
-                  />
-                )}
-                {/* After the rig, so it aims from where the camera is this frame. */}
-                {(viewMode === "preview" || (viewMode === "walk" && pointerLocked)) && (
-                  <Gaze key={`gaze-${viewMode}`} dwellEnabled={viewMode === "preview"} />
-                )}
-                {isDev && <DevProbe tier={tier} station={stationId} />}
+                  {firstPersonMode && (
+                    <FirstPersonRig
+                      key={`rig-${firstPersonMode}`}
+                      index={index}
+                      mode={firstPersonMode}
+                      reduceMotion={reduceMotion}
+                      onWalkInto={onWalkInto}
+                    />
+                  )}
+                  {/* After the rig, so it aims from where the camera is this frame. */}
+                  {(viewMode === "preview" || (viewMode === "walk" && pointerLocked)) && (
+                    <Gaze key={`gaze-${viewMode}`} dwellEnabled={viewMode === "preview"} />
+                  )}
+                  {isDev && <DevProbe tier={tier} station={stationId} />}
+                </Fragment>
               </XR>
             </MotionProvider>
           </Canvas>

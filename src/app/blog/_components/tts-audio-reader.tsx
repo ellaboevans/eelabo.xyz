@@ -367,7 +367,7 @@ export default function TTSAudioReader({
               <button
                 onClick={status === "playing" ? handlePause : handlePlay}
                 disabled={status === "unsupported"}
-                className="p-2 rounded-full bg-amber-600 active:scale-95 hover:bg-amber-500 disabled:bg-stone-700 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-10 min-h-10 flex items-center justify-center"
+                className="p-2 rounded-full bg-white text-neutral-900 active:scale-95 hover:bg-neutral-200 disabled:bg-stone-700 disabled:text-stone-400 disabled:cursor-not-allowed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 min-w-10 min-h-10 flex items-center justify-center"
                 aria-label={status === "playing" ? "Pause audio" : "Play audio"}
               >
                 {status === "playing" ? (

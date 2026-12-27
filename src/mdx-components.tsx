@@ -16,7 +16,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       if (isInline) {
         return (
           <span
-            className="font-mono text-sm bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-200 px-1 py-0.5 rounded"
+            className="font-mono text-sm bg-(--surface-hover) text-(--foreground) px-1 py-0.5 rounded"
             {...props}
           >
             {children}
