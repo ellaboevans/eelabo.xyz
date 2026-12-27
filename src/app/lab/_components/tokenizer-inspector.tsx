@@ -115,10 +115,10 @@ function TokenList({
               onMouseEnter={() => setFocus({ row, index: i, from: "panel" })}
               className={`${blockBase} ${
                 b.kind === "fragment"
-                  ? "border-(--error) text-(--error) bg-white"
+                  ? "border-(--error) text-(--error) bg-(--surface)"
                   : b.group
-                    ? "border-(--hairline) text-(--muted) bg-white"
-                    : "border-(--hairline) text-(--foreground) bg-white"
+                    ? "border-(--hairline) text-(--muted) bg-(--surface)"
+                    : "border-(--hairline) text-(--foreground) bg-(--surface)"
               } ${lifted ? "outline-2 outline-(--foreground) outline-offset-1 -translate-y-0.5" : ""}`}
             >
               {blockText(b)}

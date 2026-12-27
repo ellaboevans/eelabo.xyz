@@ -90,7 +90,7 @@ export default function ContinuumExplorer() {
         </div>
       </Block>
 
-      <div className="flex flex-col gap-3 py-6 px-4 rounded-md border border-(--hairline) bg-white text-center">
+      <div className="flex flex-col gap-3 py-6 px-4 rounded-md border border-(--hairline) bg-(--surface) text-center">
         <p className="m-0 text-[12px] text-(--muted)">
           &ldquo;{sample.english}&rdquo; in {variety.label}
         </p>
@@ -170,8 +170,8 @@ function TonePairs() {
                 onClick={() => play(pair.word)}
                 className={`w-full grid grid-cols-[minmax(0,1fr)_56px] items-center gap-3 px-3 py-2 rounded-md border text-left cursor-pointer transition-colors duration-150 ${
                   chosen
-                    ? "border-(--foreground) bg-white"
-                    : "border-(--hairline) bg-white hover:border-(--control-line)"
+                    ? "border-(--foreground) bg-(--surface)"
+                    : "border-(--hairline) bg-(--surface) hover:border-(--control-line)"
                 }`}
               >
                 <span className="flex flex-col min-w-0">
@@ -203,7 +203,7 @@ function TonePairs() {
         })}
       </ul>
 
-      <figure className="m-0 flex flex-col gap-2 p-3 rounded-md border border-(--hairline) bg-white">
+      <figure className="m-0 flex flex-col gap-2 p-3 rounded-md border border-(--hairline) bg-(--surface)">
         <figcaption className="flex justify-between items-baseline gap-3 flex-wrap text-[13px]">
           <span>
             Pitch of{" "}

@@ -11,7 +11,7 @@ import { InkEdges, geometryEdges, usePlaster } from "../ink";
 import { Label } from "../label";
 import { useHover } from "../hover";
 import { wasDrag } from "../pointer";
-import { INK, MUTED } from "../theme";
+import { CARD, INK, MUTED } from "../theme";
 import { useCloseUp, useExhibitFrame } from "./frame";
 import { useSolid } from "./geometry";
 import type { ExhibitProps } from "./types";
@@ -93,8 +93,8 @@ function Horizon() {
       paper,
       line,
       edges: geometryEdges(paper),
-      // Unlit white: brighter than any plaster in the building.
-      paperMaterial: new MeshBasicMaterial({ color: "#ffffff", polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+      // Unlit card white: brighter than any plaster in the building.
+      paperMaterial: new MeshBasicMaterial({ color: CARD, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
       lineMaterial: new MeshBasicMaterial({ color: INK }),
     };
   }, []);

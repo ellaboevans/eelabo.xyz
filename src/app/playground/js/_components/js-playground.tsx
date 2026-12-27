@@ -3,8 +3,10 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { javascript } from "@codemirror/lang-javascript";
+import { useTheme } from "next-themes";
 
 export default function JsPlayground() {
+  const { resolvedTheme } = useTheme();
   const [code, setCode] = useState<string>(`
   function sayHello(name) {
     return \`Hello, \${name}!\`;
@@ -69,52 +71,52 @@ export default function JsPlayground() {
       <div className="flex space-x-2 w-fit ml-auto mb-4 ">
         <button
           onClick={executeCode}
-          className="text-xs flex gap-2 items-center bg-stone-900 text-white px-2 py-1 rounded-md hover:bg-stone-700 transition-colors"
+          className="text-xs flex gap-2 items-center bg-(--foreground) text-(--background) px-2 py-1 rounded-md hover:opacity-85 transition-colors"
         >
           Run code
           <Icon className=" size-3" icon={"carbon:play"} />
         </button>
         <button
           onClick={clearOutput}
-          className="text-xs flex gap-2 items-center bg-stone-200 text-stone-900 dark:text-stone-400 dark:bg-stone-800/50 px-2 py-1 rounded-md hover:opacity-90 transition-opacity"
+          className="text-xs flex gap-2 items-center border border-(--hairline) bg-(--surface-hover) text-(--foreground) px-2 py-1 rounded-md hover:opacity-80 transition-opacity"
         >
           Clear output
           <Icon className=" size-3" icon={"lsicon:clear-outline"} />
         </button>
       </div>
-      <div className="border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden mb-4">
+      <div className="border border-(--hairline) rounded-lg overflow-hidden mb-4">
         <CodeMirror
           value={code}
           height="240px"
           extensions={[javascript({ jsx: false })]}
           onChange={onChange}
-          theme={"light"}
+          theme={resolvedTheme === "dark" ? "dark" : "light"}
           basicSetup={{
             lineNumbers: true,
             foldGutter: true,
             highlightActiveLine: true,
             autocompletion: true,
-            syntaxHighlighting: false, // plain monochrome code: the default colours fail contrast on white
+            syntaxHighlighting: false, // plain monochrome code
           }}
           className="text-sm font-mono"
         />
       </div>
 
-      <div className="p-4 border border-stone-200 rounded-lg dark:border-stone-800 bg-stone-50 dark:bg-black text-stone-900 font-mono text-sm h-48 overflow-y-auto">
+      <div className="p-4 border border-(--hairline) rounded-lg bg-(--surface-subtle) text-(--foreground) font-mono text-sm h-48 overflow-y-auto">
         <div className="whitespace-pre-wrap">
           <div className="flex items-center mb-1 ">
-            <span className="text-stone-900 font-semibold">dbn</span>
-            <span className="dark:text-stone-200 text-stone-600 ">@</span>
-            <span className="text-stone-700">PORT-FOLIO</span>
-            <span className="dark:text-stone-200 text-stone-600 ">:</span>
-            <span className="text-stone-700">~/playground/js</span>
-            <span className="dark:text-stone-200 text-stone-600 "> </span>
-            <span className="text-stone-700">(main)</span>
-            <span className="dark:text-stone-200 text-stone-600 "> $ </span>
+            <span className="text-(--foreground) font-semibold">dbn</span>
+            <span className="text-(--muted) ">@</span>
+            <span className="text-(--body)">PORT-FOLIO</span>
+            <span className="text-(--muted) ">:</span>
+            <span className="text-(--body)">~/playground/js</span>
+            <span className="text-(--muted) "> </span>
+            <span className="text-(--body)">(main)</span>
+            <span className="text-(--muted) "> $ </span>
           </div>
           {output.length > 0
             ? output.map((line, i) => (
-                <div key={i} className="mb-1  dark:text-white text-black">
+                <div key={i} className="mb-1  text-(--foreground)">
                   {line}
                 </div>
               ))

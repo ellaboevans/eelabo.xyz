@@ -29,7 +29,7 @@ export default function Keypp() {
 
       if (index < input.length) {
         className =
-          input[index] === char ? "opacity-60" : "text-red-700";
+          input[index] === char ? "opacity-60" : "text-(--error)";
       } else if (index === input.length) {
         className = "underline decoration-2";
       }
@@ -75,23 +75,23 @@ export default function Keypp() {
       <div className="flex justify-between mb-4">
         <section className="flex items-center">
           <div className="text-sm font-mono flex items-center gap-1">
-            <Icon icon="heroicons:clock" className="w-3.5 h-3.5 text-stone-400" />
-            <span className="text-stone-400">Time: </span>
-            <span className="text-stone-500">{calculateTimeElapsed()}</span>
+            <Icon icon="heroicons:clock" className="w-3.5 h-3.5 text-(--muted)" />
+            <span className="text-(--muted)">Time: </span>
+            <span className="text-(--body)">{calculateTimeElapsed()}</span>
           </div>
         </section>
         <div className="flex gap-2">
           <button
             disabled={status === "idle"}
             onClick={restartTest}
-            className="text-xs flex gap-2 items-center bg-stone-900 text-white px-2 py-1 rounded-md hover:bg-stone-700 transition-colors disabled:bg-stone-200 disabled:text-stone-600"
+            className="text-xs flex gap-2 items-center bg-(--foreground) text-(--background) px-2 py-1 rounded-md hover:opacity-85 transition-colors disabled:bg-(--surface-hover) disabled:text-(--muted)"
           >
             Restart
             <Icon icon={"ph:arrow-clockwise"} />
           </button>
           <button
             onClick={handleShuffleClick}
-            className="text-xs flex gap-2 items-center bg-stone-300 text-stone-900 dark:text-stone-400 dark:bg-stone-800/50 px-2 py-1 rounded-md"
+            className="text-xs flex gap-2 items-center border border-(--hairline) bg-(--surface-hover) text-(--foreground) px-2 py-1 rounded-md hover:opacity-80"
           >
             Shuffle
             <Icon icon={"ph:shuffle"} />
@@ -117,7 +117,7 @@ export default function Keypp() {
               )}
             </div>
 
-            <small className={`text-xs text-stone-500 ${status === "paused" ? "opacity-0" : ""}`}>
+            <small className={`text-xs text-(--muted) ${status === "paused" ? "opacity-0" : ""}`}>
               You can tap the text to focus if it's unresponsive.
             </small>
           </motion.div>

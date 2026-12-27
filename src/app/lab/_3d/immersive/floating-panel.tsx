@@ -23,7 +23,7 @@ import { analyse } from "../../_lib/orthography";
 import { playTone } from "../../_lib/continuum";
 import { tokenModels, tokenRows } from "../../_lib/tokens";
 import { FLOOR_Y } from "../layout";
-import { INK, MEANING, MUTED, PAPER } from "../theme";
+import { HOVER, INK, MEANING, MUTED, PAPER } from "../theme";
 import { markGaze } from "./gaze";
 import { standingSpot } from "./walk-space";
 
@@ -85,7 +85,7 @@ function Choice({ chosen, onSelect, children }: { chosen: boolean; onSelect: () 
       borderWidth={2}
       borderColor={INK}
       backgroundColor={chosen ? INK : PAPER}
-      hover={{ backgroundColor: chosen ? INK : "#e6e6e6" }}
+      hover={{ backgroundColor: chosen ? INK : HOVER }}
       cursor="pointer"
       onClick={(e) => {
         e.stopPropagation();

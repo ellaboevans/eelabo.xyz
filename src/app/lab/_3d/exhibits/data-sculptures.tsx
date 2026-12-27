@@ -25,7 +25,7 @@ import { InkEdges, usePlaster } from "../ink";
 import { Label } from "../label";
 import { useHover } from "../hover";
 import { wasDrag } from "../pointer";
-import { INK, MEANING, MUTED, PAPER, PLASTER, PLASTER_ROUGHNESS } from "../theme";
+import { CARD as CARD_COLOUR, INK, MEANING, MUTED, PAPER, PLASTER, PLASTER_ROUGHNESS } from "../theme";
 import { useExhibitFrame } from "./frame";
 import { useSolid } from "./geometry";
 import type { ExhibitProps } from "./types";
@@ -253,6 +253,7 @@ function CardStack({ facing, pointing }: { facing: number; pointing: Pointing })
   const material = useMemo(
     () =>
       new MeshStandardMaterial({
+        // Per-card instance colours carry the palette; white leaves them untouched.
         color: "#ffffff",
         roughness: PLASTER_ROUGHNESS,
         metalness: 0,
@@ -378,7 +379,7 @@ function Lectern({ facing, pointing }: { facing: number; pointing: Pointing }) {
   }, []);
   const paper = useMemo(() => {
     const g = new BoxGeometry(0.66, 0.004, 0.5);
-    return { geometry: g, material: new MeshBasicMaterial({ color: "#ffffff" }) };
+    return { geometry: g, material: new MeshBasicMaterial({ color: CARD_COLOUR }) };
   }, []);
   useEffect(
     () => () => {

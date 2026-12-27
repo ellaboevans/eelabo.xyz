@@ -49,7 +49,7 @@ export default function OrthographyTester() {
                 return (
                   <div
                     key={letter.codePoint}
-                    className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-md border border-(--hairline) bg-white text-center"
+                    className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-md border border-(--hairline) bg-(--surface) text-center"
                   >
                     <span className={`text-[26px] leading-[1.2] text-(--foreground) ${langText}`} aria-hidden="true">
                       {letter.char}
@@ -94,7 +94,7 @@ export default function OrthographyTester() {
           spellCheck={false}
           onFocus={revealOnFocus}
           placeholder="Type or paste Twi, Fante, Nzema or Ghanaian Pidgin…"
-          className={`w-full rounded-md border border-(--control-line) bg-white p-3 text-[14px] text-(--foreground) placeholder:text-(--muted) resize-y ${langText}`}
+          className={`w-full rounded-md border border-(--control-line) bg-(--surface) p-3 text-[14px] text-(--foreground) placeholder:text-(--muted) resize-y ${langText}`}
         />
 
         <dl className="m-0 grid grid-cols-2 @md:grid-cols-4 gap-2 font-mono text-[12px]">
@@ -139,7 +139,7 @@ export default function OrthographyTester() {
         </button>
 
         {normalised !== null && (
-          <div className="flex flex-col gap-1.5 p-3 rounded-md border border-(--hairline) bg-white">
+          <div className="flex flex-col gap-1.5 p-3 rounded-md border border-(--hairline) bg-(--surface)">
             <div className="flex justify-between items-baseline gap-3">
               <span className="text-[13px] font-medium text-(--foreground)">Normalised</span>
               <button

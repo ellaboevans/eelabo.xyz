@@ -359,7 +359,7 @@ export function FoyerPlinth({ bay, active, visible, reduceMotion }: ExhibitProps
 
   // The nib is steel, inked: dark, with a little sheen so its curve shows.
   const nib = useMemo(
-    () => ({ geometry: placedNib(), material: new MeshStandardMaterial({ color: "#1c1c1c", roughness: 0.42, metalness: 0.35 }) }),
+    () => ({ geometry: placedNib(), material: new MeshStandardMaterial({ color: INK, roughness: 0.42, metalness: 0.35 }) }),
     [],
   );
   useEffect(

@@ -6,6 +6,7 @@ import { TeleportTarget, XROrigin, createXRStore, useXR, useXRControllerLocomoti
 import { Mesh, PlaneGeometry, ShaderMaterial, Vector3, type Group } from "three";
 import { useLab } from "../../_lib/store";
 import { useComfort } from "../../_lib/view-mode";
+import { PAPER } from "../theme";
 import { FLOOR_Y } from "../layout";
 import { FloatingPanel, StationMenu } from "./lazy-panels";
 import { FloorTargets, TeleportRings } from "./targets";
@@ -377,11 +378,12 @@ function MovementVignette({ speed }: { speed: React.RefObject<number> }) {
   const mesh = useRef<Mesh>(null);
   const parts = useMemo(() => {
     const geometry = new PlaneGeometry(1.4, 1.4);
+    const paper = [1, 3, 5].map((i) => parseInt(PAPER.slice(i, i + 2), 16) / 255);
     const material = new ShaderMaterial({
       transparent: true,
       depthTest: false,
       depthWrite: false,
-      uniforms: { amount: { value: 0 }, paper: { value: [0.988, 0.988, 0.988] } },
+      uniforms: { amount: { value: 0 }, paper: { value: paper } },
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader:
         "uniform float amount; uniform vec3 paper; varying vec2 vUv; void main() { float r = length(vUv - 0.5) * 2.0; float a = smoothstep(mix(1.2, 0.35, amount), mix(1.4, 0.75, amount), r) * step(0.001, amount); gl_FragColor = vec4(paper, a); }",

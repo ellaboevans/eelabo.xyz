@@ -8,7 +8,7 @@ export default function Back() {
   return (
     <button
       onClick={() => router.back()}
-      className="flex dark:text-white/70 text-black items-center gap-2 w-fit"
+      className="flex text-(--foreground) items-center gap-2 w-fit"
     >
       <Icon icon={"material-symbols-light:arrow-back"} />
       Go back

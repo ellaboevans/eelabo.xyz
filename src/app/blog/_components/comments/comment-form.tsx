@@ -76,7 +76,7 @@ export default function CommentForm({ slug, onCommentAdded }: Readonly<CommentFo
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={50}
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-500 dark:focus:ring-stone-400"
+            className="w-full px-3 py-2 rounded-lg border border-(--field-line) bg-(--surface) text-(--foreground) placeholder:text-(--muted) focus:outline-none focus:ring-2 focus:ring-(--foreground)"
           />
           <textarea
             placeholder="Write a comment..."
@@ -85,7 +85,7 @@ export default function CommentForm({ slug, onCommentAdded }: Readonly<CommentFo
             onChange={(e) => setContent(e.target.value)}
             maxLength={1000}
             rows={3}
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-500 dark:focus:ring-stone-400 resize-none"
+            className="w-full px-3 py-2 rounded-lg border border-(--field-line) bg-(--surface) text-(--foreground) placeholder:text-(--muted) focus:outline-none focus:ring-2 focus:ring-(--foreground) resize-none"
           />
         </div>
       </div>
@@ -103,14 +103,14 @@ export default function CommentForm({ slug, onCommentAdded }: Readonly<CommentFo
       />
 
       {error && (
-        <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>
+        <p className="text-(--error) text-sm">{error}</p>
       )}
 
       <div className="flex justify-end">
         <button
           type="submit"
           disabled={isSubmitting || name.trim().length < 2 || content.trim().length < 3}
-          className="px-4 py-2 rounded-lg bg-stone-800 dark:bg-stone-200 text-white dark:text-stone-900 font-medium hover:bg-stone-700 dark:hover:bg-stone-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-4 py-2 rounded-lg bg-(--foreground) text-(--background) font-medium hover:opacity-85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSubmitting ? "Posting..." : "Post Comment"}
         </button>

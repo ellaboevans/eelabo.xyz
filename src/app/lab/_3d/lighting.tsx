@@ -3,13 +3,13 @@
 import type { Tier } from "../_lib/capability";
 import { ContactShadow } from "./contact-shadow";
 import { BAY_DEPTH, BAY_LENGTH, FLOOR_Y, getLayout } from "./layout";
-import { INK } from "./theme";
+import { GROUND, SHADOW, SKY } from "./theme";
 
-/** A white sky over warm paper, and one soft key light from the front right. */
+/** A white sky over paper, and one soft key light from the front right. */
 export function Lights() {
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#ebe8e1", 2.6]} />
+      <hemisphereLight args={[SKY, GROUND, 2.6]} />
       <directionalLight position={[7, 11, 9]} intensity={0.75} />
     </>
   );
@@ -34,7 +34,7 @@ export function Shadows({ tier }: { tier: Tier }) {
         far={0.5}
         blur={2}
         opacity={0.22}
-        color={INK}
+        color={SHADOW}
       />
       {bays.map((bay) => (
         <ContactShadow
@@ -46,7 +46,7 @@ export function Shadows({ tier }: { tier: Tier }) {
           far={1.4}
           blur={3}
           opacity={0.6}
-          color={INK}
+          color={SHADOW}
         />
       ))}
     </>

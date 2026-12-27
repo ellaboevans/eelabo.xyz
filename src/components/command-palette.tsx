@@ -329,12 +329,12 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
         <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-amber-500 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-stone-800/60 transition-colors duration-200 cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        className="p-1.5 rounded-lg text-(--muted) hover:text-(--foreground) hover:bg-(--surface-hover) transition-colors duration-200 cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--foreground)"
         aria-label="Search (⌘K)"
         title="Search (⌘K)"
       >
         <Icon icon="ph:magnifying-glass-bold" className="w-4 h-4" />
-        <kbd className="hidden md:inline-flex items-center text-[10px] font-mono text-stone-400 dark:text-stone-500 px-1 py-0.2 rounded border border-stone-200 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/80">
+        <kbd className="hidden md:inline-flex items-center text-[10px] font-mono text-(--muted) px-1 py-0.2 rounded border border-(--hairline) bg-(--surface-subtle)">
           ⌘K
         </kbd>
       </button>
@@ -360,13 +360,13 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -8 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-xl rounded-2xl border border-stone-200/90 dark:border-stone-800 bg-white dark:bg-stone-950/95 backdrop-blur-xl shadow-2xl overflow-hidden z-10 ring-1 ring-black/5 dark:ring-white/10"
+              className="relative w-full max-w-xl rounded-2xl border border-(--hairline) bg-(--surface) backdrop-blur-xl shadow-2xl overflow-hidden z-10 ring-1 ring-(--hairline)"
             >
               {/* Search Bar Input (shadcn CommandInput pattern: zero outline/yellow rings) */}
-              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-stone-200 dark:border-stone-800/80 bg-transparent">
+              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-(--hairline) bg-transparent">
                 <Icon
                   icon="ph:magnifying-glass-bold"
-                  className="w-4 h-4 text-stone-400 dark:text-stone-500 shrink-0"
+                  className="w-4 h-4 text-(--muted) shrink-0"
                 />
                 <input
                   ref={inputRef}
@@ -380,14 +380,14 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
                     boxShadow: "none",
                     border: "none",
                   }}
-                  className="w-full bg-transparent text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500 border-none outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 shadow-none focus:shadow-none !outline-none !ring-0 !border-none !shadow-none"
+                  className="w-full bg-transparent text-sm text-(--foreground) placeholder:text-(--muted) border-none outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 shadow-none focus:shadow-none !outline-none !ring-0 !border-none !shadow-none"
                 />
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 p-0.5 rounded cursor-pointer transition-colors"
+                  className="text-(--muted) hover:text-(--foreground) p-0.5 rounded cursor-pointer transition-colors"
                 >
-                  <kbd className="px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700/60 text-[10px] font-mono text-stone-500 dark:text-stone-400">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-(--surface-hover) border border-(--hairline) text-[10px] font-mono text-(--muted)">
                     ESC
                   </kbd>
                 </button>
@@ -395,7 +395,7 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
 
               {/* Toast Feedback */}
               {toastMessage && (
-                <div className="p-2.5 px-4 bg-amber-500/10 border-b border-amber-500/20 text-xs font-semibold text-amber-500 flex items-center gap-2">
+                <div className="p-2.5 px-4 bg-(--surface-hover) border-b border-(--hairline) text-xs font-semibold text-(--foreground) flex items-center gap-2">
                   <Icon icon="ph:check-circle-bold" className="w-4 h-4 shrink-0" />
                   <span>{toastMessage}</span>
                 </div>
@@ -407,7 +407,7 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
                 className="max-h-80 overflow-y-auto p-2 space-y-1"
               >
                 {filteredCommands.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-stone-500 dark:text-stone-400">
+                  <div className="py-10 text-center text-xs text-(--muted)">
                     No results found for &ldquo;{query}&rdquo;.
                   </div>
                 ) : (
@@ -421,16 +421,16 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
                         onClick={() => cmd.onSelect()}
                         className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-amber-500/10 text-stone-900 dark:text-stone-100"
-                            : "text-stone-700 dark:text-stone-300 hover:bg-stone-100/70 dark:hover:bg-stone-900/60"
+                            ? "bg-(--surface-hover) text-(--foreground)"
+                            : "text-(--body) hover:bg-(--surface-hover)"
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
                             className={`p-1.5 rounded-lg shrink-0 transition-colors ${
                               isSelected
-                                ? "bg-amber-500 text-white font-bold"
-                                : "bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400"
+                                ? "bg-(--foreground) text-(--background) font-bold"
+                                : "bg-(--surface-hover) text-(--muted)"
                             }`}
                           >
                             <Icon icon={cmd.icon} className="w-4 h-4" />
@@ -439,20 +439,20 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
                             <div className="text-xs sm:text-sm font-semibold truncate flex items-center gap-2">
                               <span>{cmd.title}</span>
                               {cmd.badge && (
-                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700/60 text-stone-600 dark:text-stone-300 font-normal">
+                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-(--surface-hover) border border-(--hairline) text-(--body) font-normal">
                                   {cmd.badge}
                                 </span>
                               )}
                             </div>
                             {cmd.subtitle && (
-                              <div className="text-[11px] text-stone-400 dark:text-stone-500 truncate mt-0.5">
+                              <div className="text-[11px] text-(--muted) truncate mt-0.5">
                                 {cmd.subtitle}
                               </div>
                             )}
                           </div>
                         </div>
 
-                        <span className="text-[9px] uppercase tracking-wider font-semibold text-stone-400 dark:text-stone-600 shrink-0">
+                        <span className="text-[9px] uppercase tracking-wider font-semibold text-(--muted) shrink-0">
                           {cmd.category}
                         </span>
                       </div>
@@ -462,15 +462,15 @@ export default function CommandPalette({ hideTrigger = false }: { hideTrigger?: 
               </div>
 
               {/* Footer Helper (shadcn CommandFooter pattern) */}
-              <div className="flex items-center justify-between px-4 py-2 border-t border-stone-200 dark:border-stone-800/80 bg-stone-50/50 dark:bg-stone-900/40 text-[10px] text-stone-400 font-mono">
+              <div className="flex items-center justify-between px-4 py-2 border-t border-(--hairline) bg-(--surface-subtle) text-[10px] text-(--muted) font-mono">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">
-                    <kbd className="px-1 py-0.5 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700/60 rounded">↑</kbd>
-                    <kbd className="px-1 py-0.5 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700/60 rounded">↓</kbd>
+                    <kbd className="px-1 py-0.5 bg-(--surface-hover) border border-(--hairline) rounded">↑</kbd>
+                    <kbd className="px-1 py-0.5 bg-(--surface-hover) border border-(--hairline) rounded">↓</kbd>
                     <span className="ml-0.5">navigate</span>
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700/60 rounded">↵</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-(--surface-hover) border border-(--hairline) rounded">↵</kbd>
                     <span className="ml-0.5">select</span>
                   </span>
                 </div>

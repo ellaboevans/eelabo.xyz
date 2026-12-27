@@ -39,8 +39,8 @@ export default function CommentSection({ slug }: Readonly<CommentSectionProps>) 
   };
 
   return (
-    <section className="mt-12 pt-8 border-t border-stone-200 dark:border-stone-700" data-tts-ignore>
-      <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100 mb-6">
+    <section className="mt-12 pt-8 border-t border-(--hairline)" data-tts-ignore>
+      <h2 className="text-xl font-semibold text-(--foreground) mb-6">
         Comments {comments.length > 0 && `(${comments.length})`}
       </h2>
 
@@ -49,12 +49,12 @@ export default function CommentSection({ slug }: Readonly<CommentSectionProps>) 
       <div className="mt-8 space-y-4">
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <div className="animate-spin rounded-full h-6 w-6 border-2 border-stone-300 border-t-stone-600 dark:border-stone-600 dark:border-t-stone-300" />
+            <div className="animate-spin rounded-full h-6 w-6 border-2 border-(--hairline) border-t-(--foreground)" />
           </div>
         ) : error ? (
-          <p className="text-center text-stone-500 dark:text-stone-400 py-8">{error}</p>
+          <p className="text-center text-(--muted) py-8">{error}</p>
         ) : comments.length === 0 ? (
-          <p className="text-center text-stone-500 dark:text-stone-400 py-8">
+          <p className="text-center text-(--muted) py-8">
             No comments yet. Be the first to share your thoughts!
           </p>
         ) : (

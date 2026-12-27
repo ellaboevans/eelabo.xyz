@@ -42,16 +42,16 @@ function ResultCard({
       className="space-y-4"
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-xl font-medium text-stone-800 dark:text-stone-200">Results</h3>
+        <h3 className="text-xl font-medium text-(--foreground)">Results</h3>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={copyResults}
-            className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-(--hairline) bg-(--surface) text-(--body) hover:text-(--foreground) transition-colors cursor-pointer"
           >
             <Icon
               icon={copied ? "ph:check-bold" : "ph:copy-bold"}
-              className={`w-3.5 h-3.5 ${copied ? "text-emerald-500" : ""}`}
+              className={`w-3.5 h-3.5 ${copied ? "text-(--ok)" : ""}`}
             />
             {copied ? "Copied!" : "Copy Score"}
           </button>
@@ -59,7 +59,7 @@ function ResultCard({
             href={tweetUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-amber-500 dark:hover:text-amber-400 transition-colors"
+            className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-(--hairline) bg-(--surface) text-(--body) hover:text-(--foreground) transition-colors"
           >
             <Icon icon="line-md:twitter-x" className="w-3.5 h-3.5" />
             Share on X

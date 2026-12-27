@@ -208,10 +208,10 @@ export default function Regfatto() {
                 placeholder="Enter regex pattern without the slashes"
                 aria-label="Regular expression"
                 className={` w-full p-2 font-mono border ${
-                  isValidRegex ? "border-stone-300 dark:border-stone-700" : "border-red-500"
-                } rounded text-stone-900 dark:focus:border-stone-600 focus:border-stone-400 dark:text-stone-100 focus:outline-none dark:bg-stone-400/5`}
+                  isValidRegex ? "border-(--field-line)" : "border-(--error)"
+                } rounded text-(--foreground) focus:border-(--foreground) focus:outline-none bg-(--surface)`}
               />
-              <small className="text-stone-500 dark:text-stone-400 text-xs block mt-1">
+              <small className="text-(--muted) text-xs block mt-1">
                 Avoid patterns that cause{" "}
                 <ExternalLink href="https://www.regular-expressions.info/catastrophic.html">
                   Catastrophic Backtracking
@@ -227,7 +227,7 @@ export default function Regfatto() {
                 onChange={handleFlagsChange}
                 placeholder="e.g. gi"
                 aria-label="Flags"
-                className=" w-full p-2 font-mono border text-stone-900 dark:text-stone-300 dark:focus:border-stone-600 focus:bord border-stone-300 focus:border-stone-400 dark:border-stone-700 rounded focus:outline-none dark:bg-stone-400/5 "
+                className=" w-full p-2 font-mono border text-(--foreground) focus:border-(--foreground) border-(--field-line) rounded focus:outline-none bg-(--surface) "
               />
             </div>
           </section>
@@ -240,9 +240,9 @@ export default function Regfatto() {
             placeholder="Insert your test string here"
             aria-label="Test string"
             onChange={(e) => setDisplayedInputText(e.target.value)}
-            className="w-full p-2.5 font-mono text-stone-900 dark:text-stone-300 dark:focus:border-stone-600 focus:bord text-base resize-none leading-relaxed border focus:border-stone-400 border-stone-300 dark:border-stone-700 rounded focus:outline-none dark:bg-stone-400/5 "
+            className="w-full p-2.5 font-mono text-(--foreground) focus:border-(--foreground) text-base resize-none leading-relaxed border border-(--field-line) rounded focus:outline-none bg-(--surface) "
           />
-          <div className=" text-stone-700 dark:text-stone-300">
+          <div className=" text-(--body)">
             {matches.filter((m) => m.isMatch).length > 0 ? (
               <>
                 <p className="">Matches ({matches.filter((m) => m.isMatch).length}) :</p>
@@ -253,7 +253,7 @@ export default function Regfatto() {
                       <li key={i} className="">
                         <button
                           onClick={() => setCursorPosition(match.start)}
-                          className="underline decoration-stone-400 hover:decoration-current transition-colors duration-300"
+                          className="underline decoration-(--link-line) hover:decoration-current transition-colors duration-300"
                         >
                           {match.text}
                         </button>
@@ -262,13 +262,13 @@ export default function Regfatto() {
                 </ul>
               </>
             ) : (
-              <p className="text-stone-500 dark:text-stone-400">No matches found</p>
+              <p className="text-(--muted)">No matches found</p>
             )}
           </div>
         </div>
         <div className="mt-6 ">
           <h2 className="text-xl font-semibold mb-2">Explanation</h2>
-          <div className="font-mono bg-transparent text-sm text-stone-700 dark:text-stone-300 whitespace-pre-wrap">
+          <div className="font-mono bg-transparent text-sm text-(--body) whitespace-pre-wrap">
             {explanation}
           </div>
         </div>

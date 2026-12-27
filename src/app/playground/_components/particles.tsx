@@ -60,8 +60,15 @@ const ParticleCanvas: React.FC = () => {
       }
     };
 
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    let trail = media.matches ? "rgba(18, 18, 18, 0.1)" : "rgba(252, 252, 252, 0.1)";
+    const onSchemeChange = (event: MediaQueryListEvent) => {
+      trail = event.matches ? "rgba(18, 18, 18, 0.1)" : "rgba(252, 252, 252, 0.1)";
+    };
+    media.addEventListener("change", onSchemeChange);
+
     const animate = () => {
-      ctx!.fillStyle = "rgba(0, 0, 0, 0.1)";
+      ctx!.fillStyle = trail;
       ctx!.fillRect(0, 0, canvas.width, canvas.height);
 
       for (let i = 0; i < particles.length; i++) {
@@ -89,6 +96,7 @@ const ParticleCanvas: React.FC = () => {
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("click", handleClick);
+      media.removeEventListener("change", onSchemeChange);
     };
   }, []);
 

@@ -86,7 +86,7 @@ export function ChoiceGroup<T extends string>({
             className={`hit px-2.5 py-1 rounded-md border text-[13px] leading-[1.4] cursor-pointer transition-colors duration-150 ${
               chosen
                 ? "bg-(--foreground) border-(--foreground) text-(--background)"
-                : "bg-white border-(--hairline) text-(--body) hover:border-(--control-line) hover:text-(--foreground)"
+                : "bg-(--surface) border-(--hairline) text-(--body) hover:border-(--control-line) hover:text-(--foreground)"
             }`}
           >
             {option.label}

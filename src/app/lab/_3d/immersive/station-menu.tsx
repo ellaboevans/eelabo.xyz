@@ -4,7 +4,7 @@ import { XRSpace, useXRInputSourceState } from "@react-three/xr";
 import { Container, Text } from "@react-three/uikit";
 import { stations } from "../../_lib/stations";
 import { useComfort } from "../../_lib/view-mode";
-import { INK, MUTED, PAPER } from "../theme";
+import { HOVER, INK, MUTED, PAPER } from "../theme";
 import { xrStore } from "./vr";
 import { current as currentSong, stationOf, useRadio } from "../../_lib/radio";
 import { vrStations as radioStations } from "../../_lib/audius";
@@ -35,7 +35,7 @@ function MenuButton({ label, chosen = false, onSelect }: { label: string; chosen
       borderWidth={2}
       borderColor={INK}
       backgroundColor={chosen ? INK : PAPER}
-      hover={{ backgroundColor: chosen ? INK : "#e6e6e6" }}
+      hover={{ backgroundColor: chosen ? INK : HOVER }}
       onClick={(e) => {
         e.stopPropagation();
         onSelect();
